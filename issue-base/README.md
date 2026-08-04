@@ -1,0 +1,94 @@
+# issue-base
+
+GitHub Issue を中心に開発を回すためのスキル群。
+**仕様と実装計画の正を Issue 本文に置き**、そこから実装 → コミット → ドキュメント反映 → PR までを一続きで扱う。
+
+プロジェクト固有の値（リポジトリ名・Projects・ベースブランチ・ドキュメント配置）は
+**スキルに持たせず**、対象リポジトリの `.claude/issue-base.yml` から読むか、`gh` / `git` から自動検出する。
+どのリポジトリにそのまま入れて使える。
+
+---
+
+## 構成
+
+```
+issue-base/
+  issue-create/SKILL.md        # 機能内容から Issue を起票する
+  spec-analyze/SKILL.md        # Issue に仕様（EARS）を書く
+  task-plan/SKILL.md           # Issue に実装計画を書く
+  commit/SKILL.md              # セキュリティレビュー後に Conventional Commits でコミット
+  products-doc-manage/SKILL.md # Issue / PR からプロダクトドキュメントへ反映
+  pr-create/SKILL.md           # push して PR を作成
+
+  references/                  # 全スキルが参照する共通仕様（唯一の正）
+    config.md                  #   設定の読み込みと自動検出
+    branch.md                  #   ブランチ命名規則・マージ済み判定・リカバリ
+    issue-sections.md          #   Issue 本文のセクション契約・タイトル規則・EARS
+    gh-conventions.md          #   gh 操作・承認フロー・質問の作法・共通エラー
+
+  assets/                      # 対象リポジトリに配置する雛形
+    issue-base.yml             #   設定ファイルの雛形
+    feature.md                 #   Issue テンプレートの雛形
+```
+
+> **重要**: 各 SKILL.md は `../references/` と `../assets/` を相対パスで参照する。
+> **`issue-base/` ごと 1 単位で** インストールすること。個別のスキルディレクトリだけを切り出すと共通仕様が解決できない。
+> （その場合も各スキルは最低限の手順にフォールバックして動作するが、規約は効かなくなる）
+
+## 想定ワークフロー
+
+```
+/issue-create   → Issue 起票（概要・背景・スコープ）
+/spec-analyze   → Issue に仕様を追記（EARS・入出力・AC）
+/task-plan      → Issue に実装計画を追記（タスク・技術的決定・リスク）
+   ↓ 作業ブランチを切って実装
+/commit             → セキュリティレビュー → コミット
+/products-doc-manage → Issue / PR からドキュメントへ反映（push 前）
+/pr-create          → push → PR 作成
+```
+
+Issue 本文のセクション分担は `references/issue-sections.md` を参照。
+
+## 導入
+
+1. `issue-base/` を Claude Code のスキル置き場に配置する
+   - 個人用: `~/.claude/skills/` 配下
+   - プロジェクト用: `<リポジトリ>/.claude/skills/` 配下
+2. 対象リポジトリで最初にどれかのスキルを実行する
+   - 設定が無くても自動検出で動く
+   - 検出できない項目（Projects の番号など）だけ聞かれる
+   - 実行の最後に `.claude/issue-base.yml` への保存を提案される
+3. 先に設定しておく場合は `assets/issue-base.yml` を `<リポジトリ>/.claude/issue-base.yml` にコピーして編集する
+
+Issue テンプレートが無いリポジトリでは、`/issue-create` の初回実行時に
+`assets/feature.md` を `.github/ISSUE_TEMPLATE/feature.md` として配置するか確認される。
+
+## 設定
+
+全項目が省略可能。詳細と自動検出の挙動は `references/config.md` を参照。
+
+| キー | 既定 / 自動検出 |
+|------|----------------|
+| `repo` | `gh repo view --json nameWithOwner` |
+| `base_branch` | リポジトリのデフォルトブランチ |
+| `merge_strategy` | `gh repo view` の `*MergeAllowed` から判定 |
+| `project.owner` / `project.number` | `gh project list`。**未設定なら Projects 連携をしない** |
+| `issue_template` | `.github/ISSUE_TEMPLATE/` を探索 |
+| `docs_index` / `docs_root` | `docs/products.md` / `docs/products` |
+| `labels` | `references/issue-sections.md` の既定表 |
+| `branch_types` | `feature` / `fix` / `docs` / `refactor` / `chore` / `test` / `ci` |
+| `verify.*` | `package.json` / `Makefile` 等から検出（実行前に確認） |
+| `language` | `ja` |
+
+## 前提
+
+- `gh` CLI がインストール済み・認証済みであること（`gh auth login`）
+- Projects 連携を使う場合は `gh auth refresh -s project`
+- `pr-create` のコンフリクト判定は git 2.38 以降で `git merge-tree --write-tree` を使う（未満はフォールバックあり）
+
+## 改修時の注意
+
+- リポジトリ名・ブランチ名・Projects 名・ドキュメントパス・検証コマンドを **SKILL.md に直接書かない**。
+  設定項目にするか、自動検出の手順として `references/config.md` に書く
+- 複数スキルにまたがるルール（ブランチ規則、Issue のセクション構成、gh の作法）は
+  `references/` を更新する。SKILL.md 側に複写しない

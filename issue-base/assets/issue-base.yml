@@ -1,0 +1,56 @@
+# issue-base スキル群の設定
+# 置き場所: <リポジトリルート>/.claude/issue-base.yml
+#
+# すべての項目は省略可能。省略した項目は gh / git から自動検出される。
+# 自動検出に失敗した項目だけ、スキルが対話で聞いてくる。
+
+# --- 対象 ---------------------------------------------------------------
+# 省略時: gh repo view --json nameWithOwner
+# repo: owner/name
+
+# PR のベースブランチ / 作業ブランチの起点
+# 省略時: リポジトリのデフォルトブランチ
+# base_branch: develop
+
+# squash | merge | rebase
+# 省略時: gh repo view の *MergeAllowed から判定
+# merge_strategy: squash
+
+# --- Projects -----------------------------------------------------------
+# Projects への紐づけを行わない場合は project ごと削除する
+# 番号は `gh project list --owner <owner> --format json` で確認できる
+# project:
+#   owner: owner
+#   number: 1
+
+# --- ファイル配置 -------------------------------------------------------
+# Issue テンプレート。省略時は .github/ISSUE_TEMPLATE/ 配下を探す
+# issue_template: .github/ISSUE_TEMPLATE/feature.md
+
+# プロダクトドキュメント（products-doc-manage の出力先）
+# docs_index: docs/products.md
+# docs_root: docs/products
+
+# --- 規約 ---------------------------------------------------------------
+# タイトルの種別プレフィックス → ラベル。空文字はラベルを付けない
+# labels:
+#   機能追加: enhancement
+#   改善: enhancement
+#   不具合: bug
+#   調査: question
+#   基盤: ""
+
+# ブランチ名の <type> 候補
+# branch_types: [feature, fix, docs, refactor, chore, test, ci]
+
+# --- 検証コマンド -------------------------------------------------------
+# pr-create が base 取り込み後に実行する
+# 省略時: package.json / Makefile などから検出し、実行前に確認を取る
+# verify:
+#   lint: npm run lint
+#   test: npm run test
+#   build: npm run build
+
+# --- その他 -------------------------------------------------------------
+# 対話・記述の言語
+# language: ja
