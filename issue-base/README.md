@@ -5,7 +5,8 @@ GitHub Issue を中心に開発を回すためのスキル群。
 
 プロジェクト固有の値（リポジトリ名・Projects・ベースブランチ・ドキュメント配置）は
 **スキルに持たせず**、対象リポジトリの `.claude/issue-base.yml` から読むか、`gh` / `git` から自動検出する。
-どのリポジトリにそのまま入れて使える。
+値で表せない PJ 固有の手順は `.claude/issue-base/extensions/` に書く。
+導入・更新・PJ ごとの変更の方法は [リポジトリの README](../README.md) を参照する。
 
 ---
 
@@ -22,6 +23,10 @@ issue-base/
 
   references/                  # 全スキルが参照する共通仕様（唯一の正）
     config.md                  #   設定の読み込みと自動検出
+    extensions.md              #   PJ ごとの拡張の読み込みと優先順位
+    follow-ups.md              #   追従ルール（あるファイルを変えたら別のファイルも変える）
+    risk-assessment.md         #   仕様確定前のリスク評価（設定で有効にする）
+    architecture-diagram.md    #   アーキテクチャ図の維持（設定で有効にする）
     branch.md                  #   ブランチ命名規則・マージ済み判定・リカバリ
     issue-sections.md          #   Issue 本文のセクション契約・タイトル規則・EARS
     gh-conventions.md          #   gh 操作・承認フロー・質問の作法・共通エラー
@@ -31,9 +36,7 @@ issue-base/
     feature.md                 #   Issue テンプレートの雛形
 ```
 
-> **重要**: 各 SKILL.md は `../references/` と `../assets/` を相対パスで参照する。
-> **`issue-base/` ごと 1 単位で** インストールすること。個別のスキルディレクトリだけを切り出すと共通仕様が解決できない。
-> （その場合も各スキルは最低限の手順にフォールバックして動作するが、規約は効かなくなる）
+各スキルの `references/` と `assets/` は上の共通ディレクトリへのシンボリックリンクで、導入時に実体がコピーされる。
 
 ## 想定ワークフロー
 
@@ -44,21 +47,17 @@ issue-base/
    ↓ 作業ブランチを切って実装
 /commit             → セキュリティレビュー → コミット
 /products-doc-manage → Issue / PR からドキュメントへ反映（push 前）
-/pr-create          → push → PR 作成
+/pr-create          → 検証 → push → PR 作成
 ```
+
+`docs_timing: before_commit` にすると `/products-doc-manage` → `/commit` の順になり、実装とドキュメントが同じコミットに入る。
 
 Issue 本文のセクション分担は `references/issue-sections.md` を参照。
 
-## 導入
+## 初回の実行
 
-1. `issue-base/` を Claude Code のスキル置き場に配置する
-   - 個人用: `~/.claude/skills/` 配下
-   - プロジェクト用: `<リポジトリ>/.claude/skills/` 配下
-2. 対象リポジトリで最初にどれかのスキルを実行する
-   - 設定が無くても自動検出で動く
-   - 検出できない項目（Projects の番号など）だけ聞かれる
-   - 実行の最後に `.claude/issue-base.yml` への保存を提案される
-3. 先に設定しておく場合は `assets/issue-base.yml` を `<リポジトリ>/.claude/issue-base.yml` にコピーして編集する
+設定が無くても自動検出で動く。検出できない項目（Projects の番号など）だけ聞かれ、
+実行の最後に `.claude/issue-base.yml` への保存を提案される。
 
 Issue テンプレートが無いリポジトリでは、`/issue-create` の初回実行時に
 `assets/feature.md` を `.github/ISSUE_TEMPLATE/feature.md` として配置するか確認される。
@@ -77,7 +76,11 @@ Issue テンプレートが無いリポジトリでは、`/issue-create` の初�
 | `docs_index` / `docs_root` | `docs/products.md` / `docs/products` |
 | `labels` | `references/issue-sections.md` の既定表 |
 | `branch_types` | `feature` / `fix` / `docs` / `refactor` / `chore` / `test` / `ci` |
-| `verify.*` | `package.json` / `Makefile` 等から検出（実行前に確認） |
+| `docs_timing` | `before_push`。`before_commit` も選べる |
+| `verify.*` | `lint` / `test` / `build` は `package.json` / `Makefile` 等から検出（実行前に確認）。それ以外は書いたときだけ実行 |
+| `follow_ups` | 無し |
+| `spec.risk_assessment` | `false` |
+| `diagrams.architecture` | 無し |
 | `language` | `ja` |
 
 ## 前提

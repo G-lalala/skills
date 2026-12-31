@@ -31,6 +31,19 @@
 # docs_index: docs/products.md
 # docs_root: docs/products
 
+# ドキュメント反映（products-doc-manage）を行う時点
+# before_push（既定） | before_commit（実装とドキュメントを同じコミットに含める）
+# docs_timing: before_push
+
+# アーキテクチャ図を products-doc-manage に維持させる場合だけ書く
+# diagrams:
+#   architecture:
+#     file: docs/products/diagrams/architecture.drawio.svg
+#     embed: [docs/products.md]
+#     sources:
+#       - path: infra/main.ts
+#         shows: クラウドの構成要素
+
 # --- 規約 ---------------------------------------------------------------
 # タイトルの種別プレフィックス → ラベル。空文字はラベルを付けない
 # labels:
@@ -44,12 +57,31 @@
 # branch_types: [feature, fix, docs, refactor, chore, test, ci]
 
 # --- 検証コマンド -------------------------------------------------------
-# pr-create が base 取り込み後に実行する
-# 省略時: package.json / Makefile などから検出し、実行前に確認を取る
+# pr-create が push の前に毎回実行する
+# 省略時: lint / test / build は package.json / Makefile などから検出し、実行前に確認を取る
+# integration・e2e は自動検出しない。書いたときだけ実行する
 # verify:
 #   lint: npm run lint
 #   test: npm run test
 #   build: npm run build
+#   integration: npm run test:integration
+#   e2e: npm run e2e
+# 条件を付ける場合はマップで書く（references/config.md「検証コマンドの書き方」）
+#   e2e:
+#     run: npm run e2e
+#     paths: [src/**, e2e/**]   # 一致する変更があるときだけ実行する
+
+# --- 進め方 -------------------------------------------------------------
+# 仕様を書く前に、リスクの洗い出しと合意形成を行う
+# spec:
+#   risk_assessment: true
+
+# あるファイルを変えたら別のファイルも変える、というルール
+# follow_ups:
+#   - name: ER 図の再生成
+#     paths: [db/schema.sql]
+#     run: npm run docs:er
+#     outputs: [docs/er.md]
 
 # --- その他 -------------------------------------------------------------
 # 対話・記述の言語

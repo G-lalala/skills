@@ -5,6 +5,8 @@ description: 顧客企業ごとの提案ドキュメント用テンプレート�
 
 # create-customer-dir
 
+> **PJ 拡張**: `.claude/issue-base/extensions/common.md` と `.claude/issue-base/extensions/create-customer-dir.md` があれば最初に読み、このファイルと食い違う場合は拡張を優先する。
+
 顧客企業ごとの提案ドキュメント用テンプレートディレクトリを作成するスキル。
 
 ## 実行手順

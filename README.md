@@ -1,0 +1,68 @@
+# skills
+
+自分のシステム開発で使う Claude Code のスキル集。[`skills`](https://github.com/vercel-labs/skills) コマンドで入れて、更新する。
+npm への公開はしない。
+
+| スキル群 | 内容 |
+|---------|------|
+| [`issue-base`](issue-base/README.md) | GitHub Issue を中心に、起票 → 仕様 → 計画 → コミット → ドキュメント → PR を回す |
+| `estimate-phase` | 提案・見積もり段階の要件整理とモックアップ |
+
+## 導入
+
+使う PJ のルートで実行する（Node.js 22.20 以降）。
+
+```bash
+# issue-base
+npx skills add G-lalala/skills -a claude-code --skill commit issue-create pr-create products-doc-manage spec-analyze task-plan
+
+# estimate-phase
+npx skills add G-lalala/skills -a claude-code --skill commit-docs create-customer-dir mockup-builder spec-analyzer
+```
+
+`.claude/skills/` にスキル、ルートに `skills-lock.json` ができる。**どちらもコミットする**
+（クラウドのセッションなど、入れ直さない環境でもスキルが使えるようにするため）。
+
+設定は無くても動く。先に書いておく場合は、雛形を写して編集する。
+
+```bash
+cp .claude/skills/commit/assets/issue-base.yml .claude/issue-base.yml
+```
+
+## 更新
+
+```bash
+npx skills check          # 更新と、手元での直接編集が無いか調べる
+npx skills update -p      # この PJ のスキルを更新する
+git diff .claude/skills   # 変わった内容を確認してコミットする
+```
+
+スキルが増えたときは `npx skills update -p --discover` で新しいものも入る。
+
+## PJ ごとの変更
+
+`.claude/skills/` の中は **更新すると直接編集した内容が消える** ので編集しない。変更は次の場所に書く。更新しても残る。
+
+| やりたいこと | 書く場所 |
+|-------------|---------|
+| ブランチ、検証コマンド、Projects、ドキュメントの時点、追従ルールなどを変える | `.claude/issue-base.yml`（[項目の一覧](issue-base/references/config.md)） |
+| PJ 管理の方法、ツールの使い方など、全スキル共通のルールを足す | `.claude/issue-base/extensions/common.md` |
+| 1 つのスキルの手順を足す・変える・省く | `.claude/issue-base/extensions/<スキル名>.md` |
+| PJ 独自のスキルを足す | `.claude/skills/<別の名前>/SKILL.md` |
+
+拡張ファイルの書き方と例は [extensions.md](issue-base/references/extensions.md)。スキルの実行時に読まれるので、書いたらすぐ効く。
+
+## 既に同じスキルを入れている PJ の移行
+
+1. 今のスキルに直接書かれている PJ 固有の内容を、上の表の場所へ移す
+2. 「導入」のコマンドを実行する。同じ名前のスキルは置き換わる
+3. `.claude/skills/references/` と `.claude/skills/assets/` があれば消す（各スキルの中に入るようになった）
+4. `git diff .claude` で、消えて困る内容が無いか確かめる
+
+## このリポジトリを変更するとき
+
+- PJ の名前・顧客名・リポジトリ名を書かない。**このリポジトリは公開されている**
+- 複数の PJ で使える変更だけを入れる。1 つの PJ だけの事情は、その PJ の拡張に書く
+- 設定項目を足すときは、未設定なら今までどおり動くようにする
+- `issue-base/<スキル名>/references` と `assets` は、共通の `issue-base/references` と `issue-base/assets` へのシンボリックリンク。共通側だけを編集する。導入時には実体がコピーされる
+- `develop` に入れた変更が、次の `npx skills update` で各 PJ に届く

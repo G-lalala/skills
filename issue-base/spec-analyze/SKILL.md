@@ -9,12 +9,13 @@ GitHub Issue の内容を分析し、対話的に不明点を解消しながら 
 仕様の置き場は Issue 本文であり、ローカルの `docs/` にファイルを作成しない。
 対話・記述の言語は設定の `language`（既定 `ja`）に従う。
 
-> **共通仕様**（スキルディレクトリの 1 つ上 `../references/` にある）
-> - [`config.md`](../references/config.md) — 設定の読み込みと自動検出
-> - [`gh-conventions.md`](../references/gh-conventions.md) — `gh` 操作・承認フロー・質問の作法・共通エラー
-> - [`issue-sections.md`](../references/issue-sections.md) — セクション契約・記載するセクション一覧・EARS 記法
+> **共通仕様**（このスキルの `references/` にある）
+> - [`extensions.md`](references/extensions.md) — PJ ごとの拡張の読み込み（**設定の解決より前に必ず行う**）
+> - [`config.md`](references/config.md) — 設定の読み込みと自動検出
+> - [`gh-conventions.md`](references/gh-conventions.md) — `gh` 操作・承認フロー・質問の作法・共通エラー
+> - [`issue-sections.md`](references/issue-sections.md) — セクション契約・記載するセクション一覧・EARS 記法
 >
-> これらが読めない場合は、スキル群が分割インストールされている。ユーザーにその旨を伝えたうえで、
+> これらが読めない場合は、インストールが壊れている。ユーザーにその旨を伝えたうえで、
 > 「`# spec-analyze で記載` 配下のみを EARS 記法で埋め、承認を得てから `gh issue edit` する」最低限の手順で進める。
 
 ## 起動方法
@@ -31,15 +32,18 @@ GitHub Issue の内容を分析し、対話的に不明点を解消しながら 
 
 **設定の解決 → ヒアリング → 更新案の提示 → 承認 → Issue 更新** の順で動く。**ユーザーの承認なしに `gh issue edit` を実行しない。**
 
-### 0. 設定の解決
+### 0. PJ 拡張の読み込みと設定の解決
 
-`../references/config.md` に従い、このスキルが使う項目を解決する。
+`.claude/issue-base/extensions/common.md` と `.claude/issue-base/extensions/spec-analyze.md` があれば先に読み、`references/extensions.md` の優先順位に従う。
+
+`references/config.md` に従い、このスキルが使う項目を解決する。
 
 | 項目 | 用途 | 未設定時 |
 |------|------|---------|
 | `repo` | 対象リポジトリ | `gh repo view --json nameWithOwner` で検出 |
-| `issue_template` | セクション構成の確認 | `.github/ISSUE_TEMPLATE/` を探索。無ければ `../references/issue-sections.md` の表を正とする |
+| `issue_template` | セクション構成の確認 | `.github/ISSUE_TEMPLATE/` を探索。無ければ `references/issue-sections.md` の表を正とする |
 | `docs_index` / `docs_root` | プロダクトドキュメントの参照先 | `docs/products.md` の存在を確認。無ければドキュメント参照をスキップする |
+| `spec.risk_assessment` | 仕様を書く前にリスク評価を行うか | `false`（行わない） |
 
 ### 1. Issue の読み取り
 
@@ -57,7 +61,7 @@ gh issue view <番号> --json number,title,body,labels,url
 
 ### 2. 不足情報のヒアリング
 
-以下の観点で不足している情報を **1つずつ** 質問する（作法は `../references/gh-conventions.md`「質問の作法」）。
+以下の観点で不足している情報を **1つずつ** 質問する（作法は `references/gh-conventions.md`「質問の作法」）。
 
 - ユーザーストーリー（誰が、何を、なぜ）
 - 入力と出力
@@ -67,6 +71,8 @@ gh issue view <番号> --json number,title,body,labels,url
 - 既存機能との連携
 - 受入基準 (AC) として何を満たせば完了と言えるか
 
+- SHOULD: 技術的な制約は最後に確認する（業務上の意図を固めてから技術の話に降りる）
+
 アップデートの場合は、加えて以下を確認する。
 
 - EARS 記法で記述されているか
@@ -74,6 +80,11 @@ gh issue view <番号> --json number,title,body,labels,url
 - 曖昧な表現がないか
 - Issue の `## スコープ` と仕様の内容が食い違っていないか
 - 既存の「未決定事項」が解消できるか
+
+### 2.5. リスク評価と合意形成
+
+`spec.risk_assessment` が `true` のときだけ、`references/risk-assessment.md` に従って行う。
+全リスクに方針が付くまで手順 3 へ進まない。「Issue を見送る」が選ばれたら、仕様を書かずに終了する。
 
 ### 3. 更新案の提示と確認
 
@@ -100,11 +111,12 @@ gh issue view <番号> --json number,title,body,labels,url
 gh issue edit <番号> --body-file <本文を書き出した一時ファイル>
 ```
 
-セクションの境界と担当は `../references/issue-sections.md`「セクション分担」に従う。
+セクションの境界と担当は `references/issue-sections.md`「セクション分担」に従う。
 
 - MUST: 本文は一時ファイル（スクラッチパッド配下）に書き出してから `--body-file` で渡す
 - MUST: `gh issue edit` は本文を **全文置換** する。必ず現在の本文を取得し、他セクションを保持したまま書き換える
-- NEVER: `## 概要` / `## 背景・課題` / `## スコープ`（`/issue-create` の担当）を書き換えない
+- NEVER: `## 概要` / `## 背景・課題` / `## スコープ`（`/issue-create` の担当）を書き換えない（例外は、リスク評価で前提の誤りが分かり、ユーザーが修正を承認した場合だけ）
+- MUST: 更新の直前に、担当外のセクションが元の本文と変わっていないことを `diff` で確かめる
 - NEVER: `# task-plan で記載` 配下（`/task-plan` の担当）を書き換えない
 - NOTE: 「未決定事項」のチェックボックスは、技術検討で決着した場合に限り `/task-plan` 側でもチェックが入る。既にチェック済みの項目を未チェックに戻さない
 
@@ -119,18 +131,18 @@ gh issue edit <番号> --body-file <本文を書き出した一時ファイル>
 
 ## 記載するセクション
 
-`../references/issue-sections.md`「`# spec-analyze で記載` 配下」の表に従う。
+`references/issue-sections.md`「`# spec-analyze で記載` 配下」の表に従う。
 
 - MUST: テンプレートのセクション見出しと順序を維持する
 - MUST: 該当なしのセクションは削除せず、「該当なし」と明記する
 
 ## EARS 記法
 
-`../references/issue-sections.md`「EARS 記法ガイドライン」を参照する。
+`references/issue-sections.md`「EARS 記法ガイドライン」を参照する。
 
 ## エラー対応
 
-共通のエラー対応は `../references/gh-conventions.md` を参照する。このスキル固有のものは以下。
+共通のエラー対応は `references/gh-conventions.md` を参照する。このスキル固有のものは以下。
 
 | 事象 | 対処 |
 |------|------|
@@ -141,7 +153,7 @@ gh issue edit <番号> --body-file <本文を書き出した一時ファイル>
 
 ## ルール
 
-- MUST: 対象リポジトリ・ドキュメント配置は **設定または自動検出** で決める（`../references/config.md`）
+- MUST: 対象リポジトリ・ドキュメント配置は **設定または自動検出** で決める（`references/config.md`）
 - MUST: 仕様の正はローカルファイルではなく **Issue 本文**
 - MUST: EARS 記法で仕様を記述する
 - MUST: 更新前に必ずユーザーの承認を得る
