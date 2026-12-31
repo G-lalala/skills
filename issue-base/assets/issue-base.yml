@@ -71,6 +71,18 @@
 #     run: npm run e2e
 #     paths: [src/**, e2e/**]   # 一致する変更があるときだけ実行する
 
+# --- テストルール -------------------------------------------------------
+# 標準のテストルールを適用する（references/testing.md）。/base-setup が PJ に合わせて書く
+# testing:
+#   doc: docs/products/testing.md
+#   coverage: 80
+#   rules:                      # 既定から変えるものだけ
+#     mobile-viewport: must
+#     e2e-main-flows:           # 必須を下げるときは理由と期限が要る
+#       level: should
+#       reason: E2E の環境を準備している途中
+#       until: 2027-03-31
+
 # --- 進め方 -------------------------------------------------------------
 # 仕様を書く前に、リスクの洗い出しと合意形成を行う
 # spec:

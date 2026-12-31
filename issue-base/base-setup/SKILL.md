@@ -1,13 +1,15 @@
 ---
-name: issue-base-setup
-description: Guides the first-time setup of the issue-base skills in a repository by detecting what it can, asking for the rest one question at a time, writing the config and project extensions, and running the configured checks to prove the setup works. Triggers when the user asks to set up or reconfigure these skills, "スキルのセットアップをして", "初期設定をして", "設定が動くか確認して", or invokes /issue-base-setup.
+name: base-setup
+description: Guides the first-time setup of the issue-base skills in a repository by detecting what it can, asking for the rest one question at a time, writing the config and project extensions, installing the standard testing rules, and running the configured checks to prove the setup works. Triggers when the user asks to set up or reconfigure these skills, "スキルのセットアップをして", "初期設定をして", "テストのルールを入れて", "設定が動くか確認して", or invokes /base-setup.
 ---
 
-# issue-base Setup
+# Base Setup
 
 `issue-base` のスキル群を使うための初期設定を、**調べられることは調べ、残りだけを質問しながら** 埋めるスキル。
 設定ファイルを書いて終わりにせず、設定したコマンドと GitHub の操作が実際に動くことを確かめるまでを担当する。
 何度実行してもよい。2 回目以降は、足りない項目と動かない項目だけを扱う。
+
+テストは **標準のルールを用意してあり**、必須のものは理由と期限なしには外せない。PJ ごとの違いは設定で表す。
 
 > **共通仕様**（このスキルの `references/` にある）
 > - [`config.md`](references/config.md) — 設定項目の一覧・自動検出・検証コマンドの書き方
@@ -15,15 +17,16 @@ description: Guides the first-time setup of the issue-base skills in a repositor
 > - [`gh-conventions.md`](references/gh-conventions.md) — `gh` 操作・承認フロー・質問の作法・共通エラー
 > - [`issue-sections.md`](references/issue-sections.md) — Issue テンプレートに必要なセクション・ラベルの既定
 > - [`follow-ups.md`](references/follow-ups.md) — 追従ルールの書き方
+> - [`testing.md`](references/testing.md) — 標準のテストルールと、必須・推奨のレベル
 > - 必要になったときだけ: [`risk-assessment.md`](references/risk-assessment.md) / [`architecture-diagram.md`](references/architecture-diagram.md)
 >
 > これらが読めない場合は、インストールが壊れている。README の導入コマンドで入れ直すよう案内して中断する。
 
 ## 起動方法
 
-- `/issue-base-setup` — 初期設定を最初から最後まで行う。設定が既にあれば、足りないところだけ聞く
-- `/issue-base-setup <項目>` — その項目だけを見直す（例: `verify`、`project`、`docs`）
-- `/issue-base-setup --check` — 何も書き換えず、手順 1 と手順 5 の確認だけを行う
+- `/base-setup` — 初期設定を最初から最後まで行う。設定が既にあれば、足りないところだけ聞く
+- `/base-setup <項目>` — その項目だけを見直す（例: `testing`、`verify`、`project`、`docs`）
+- `/base-setup --check` — 何も書き換えず、手順 1 と手順 5 の確認だけを行う
 - 「スキルのセットアップをして」「設定が動くか確認して」など自然言語での依頼
 
 ---
@@ -32,7 +35,7 @@ description: Guides the first-time setup of the issue-base skills in a repositor
 
 **前提の確認 → 自動検出 → 質問 → まとめて承認 → 書き込み → 動作テスト → 報告** の順で動く。
 
-最初に全体の段階を示し、質問のたびに「3/6 検証コマンド」のように今の位置を添える。
+最初に全体の段階を示し、質問のたびに「3/6 テストと検証コマンド」のように今の位置を添える。
 
 ### 1. 前提の確認
 
@@ -57,6 +60,7 @@ description: Guides the first-time setup of the issue-base skills in a repositor
 |-----------|-------------|
 | `CLAUDE.md`・`AGENTS.md`・`README.md`・`CONTRIBUTING.md` | 開発の進め方、コマンドの実行方法（コンテナ経由など）、追従ルール |
 | `package.json`・`Makefile`・compose・CI の設定 | lint / 型検査 / テスト / build / インテグレーション / E2E のコマンド |
+| テストの設定・CI・既存のテストのモックの対象・テストのドキュメント | 標準のテストルールをどこまで満たしているか |
 | `git log --oneline -20`・`git branch -r` | コミットの言語、ブランチの命名 |
 | `docs/` | プロダクトドキュメントの有無と置き場所 |
 | `git diff HEAD -- .claude/skills` と、`git log --oneline -5 -- .claude/skills` の直前の版 | **スキルに直接書かれていた PJ 固有の内容**。入れ替えで消えるので、設定か拡張へ移す候補にする |
@@ -91,16 +95,20 @@ description: Guides the first-time setup of the issue-base skills in a repositor
 
 フィールドの運用は設定項目に無いため、`extensions/common.md` に書く。
 
-#### 3/6 検証コマンド
+#### 3/6 テストと検証コマンド
 
-`/pr-create` が push の前に実行するもの。
+標準のテストルール（`references/testing.md`）を既定で使う。次の順に進める。
 
-- 見つかったコマンドを示し、どれを使うかを聞く
-- インテグレーションテストと E2E は、**必要な環境・データを作り直すか・かかる時間** を確認してから、毎回実行するか、特定のファイルが変わったときだけ（`paths`）か、使わないかを聞く
-- テストの仕組みが無い場合は、次から選んでもらう
-  - `今、最小の構成を入れる` — 既存の言語とフレームワークに合うテストランナーと、実際のコードを確かめるテスト 1 件を足す。入れるパッケージと変更するファイルを先に示して承認を得る
-  - `Issue にして後で入れる` — セットアップの後に `/issue-create` で `[基盤]` の Issue にする
-  - `テスト無しで進める` — `verify` に書かず、その旨を報告に残す
+1. **現状との差を示す。** ルールごとに「満たしている / 満たしていない / 対象外」を、根拠（ファイルと行、実際のコマンド）と一緒に表にする
+2. **満たしていない `must` を 1 つずつ聞く。** 選択肢は次の 3 つ
+   - `今、整える` — 手順 4 で仕組みを入れる
+   - `期限を決めて後で整える` — `level: should` に下げ、理由と期限を設定に書く。整える作業は、セットアップの後に `/issue-create` で `[基盤]` の Issue にする
+   - `この PJ では使わない` — `level: off` にし、理由と `until: none` を設定に書く
+3. **PJ として厳しくしたいものを 1 回だけ聞く。** `should` のルールから `must` に上げるものと、カバレッジの下限（既定 80%）
+4. **検証コマンドを決める。** 見つかったコマンドを `verify` に割り当てる。インテグレーションテストと E2E は、必要な環境・作り直すデータ・かかる時間を確認し、毎回実行するか、特定のファイルが変わったときだけ（`paths`）かを聞く
+
+- MUST: `must` の一覧と、下げると何が守られなくなるかを示してから聞く。まとめて下げる選択肢を出さない
+- MUST: 既存のコードのカバレッジが下限に届かない場合は、**今の値を実測して** 示す。`期限を決めて後で整える` では、`coverage` を今の値（小数点以下切り捨て）にして、それより下がらないようにする
 
 #### 4/6 ドキュメント
 
@@ -128,6 +136,7 @@ description: Guides the first-time setup of the issue-base skills in a repositor
 |---------|------|
 | `.claude/issue-base.yml` | `assets/issue-base.yml` の構成と並びに合わせる。使わない項目は書かない |
 | `.claude/issue-base/extensions/*.md` | 値で表せないルール。書くことがあるファイルだけ作る |
+| テストの仕組み | 手順 3 で「今、整える」を選んだもの。下の「テストの仕組みを入れる」に従う |
 | `.github/ISSUE_TEMPLATE/feature.md` | 使えるテンプレートが無いときだけ `assets/feature.md` を置く |
 
 - MUST: 既存の `.claude/issue-base.yml` は、足りないキーの追記と、手順 3 でユーザーが変えると答えた値の変更だけを行い、コメントを残す
@@ -136,6 +145,25 @@ description: Guides the first-time setup of the issue-base skills in a repositor
 - MUST: `.claude/issue-base.yml` と `extensions/` に、トークン・パスワード・個人情報を書かない
 - NEVER: `.claude/skills/` の中を書き換える
 - プロダクトドキュメントの雛形は、このスキルでは作らない。手順 6 で `/products-doc-manage --init` を案内する
+
+#### テストの仕組みを入れる
+
+雛形は `templates/` にある。TypeScript（Vitest / Playwright / GitHub Actions）用なので、別の言語や道具を使う PJ では **同じルールを満たす設定** を、その道具の書き方で作る。
+
+| 守るルール | 入れるもの | 雛形 |
+|-----------|-----------|------|
+| `coverage`・`unit-without-env`・`isolated-db`・`integration-for-db` | ユニットとインテグレーションを分けたテストの設定と、カバレッジの下限 | [`vitest.config.mts`](templates/vitest.config.mts) |
+| `e2e-main-flows`・`no-hidden-failures`・`mobile-viewport` | E2E の設定 | [`playwright.config.ts`](templates/playwright.config.ts) |
+| `ci-gate`・`unit-without-env` | CI。test ジョブには環境変数を渡さない | [`ci.yml`](templates/ci.yml) |
+| `boundary-mocks`・`coverage-map` | テストのドキュメント。境界の一覧を実際のコードから埋める | [`testing.md`](templates/testing.md) |
+
+- MUST: 既にある設定は置き換えず、足りない部分だけを足す。パス・パッケージ管理の道具・Node.js の版・ベースブランチは PJ に合わせる
+- MUST: 使わない層の設定は入れない。DB を使わない PJ にインテグレーションテストの設定を置かない
+- MUST: 入れるパッケージと変更するファイルを先に示し、承認を得る。版は、入れる時点の安定版を確認して決める
+- MUST: 入れた層ごとに、**実際のコードを確かめるテストを 1 件** 書く。必ず成功するだけのテストを書かない
+- MUST: 境界の一覧にするのは、外部とつながる場所だけ。今のテストが自前のモジュールを偽物にしていても、それを境界に数えない。既存の違反は件数を示し、直す作業を Issue にすることを提案する
+- MUST: `ci-gate` のために CI の結果をマージの必須チェックにするには、リポジトリの管理者の設定が要る。設定する場所（Settings → Rules）と、対象のジョブ名を案内する。ユーザーの承認なしに変えない
+- テストのドキュメントの置き場所は `<docs_root>/testing.md` を既定とし、`testing.doc` に書く。`CLAUDE.md` から読み込む 1 行を足すことを提案する
 
 ### 5. 動作テスト
 
@@ -150,9 +178,11 @@ description: Guides the first-time setup of the issue-base skills in a repositor
 | 5 | Projects を読める | `gh project view <番号> --owner <owner>`。拡張に書いたフィールド名と選択肢も突き合わせる |
 | 6 | Issue テンプレートに必要な見出しがある | `references/issue-sections.md` の見出しと突き合わせる |
 | 7 | 検証コマンドが通る | `verify` の各項目を、書いた順に実際に実行する |
-| 8 | 追従ルールのコマンドが動く | `follow_ups` の `run` を実行し、`outputs` に意図しない差分が出ないか見る |
+| 8 | テストルールが設定どおりか | `must` のルールごとに「守る仕組み」が実在するか確かめる。`reason` / `until` の無い引き下げと、期限を過ぎた引き下げが無いか |
+| 9 | カバレッジの下限が効く | 下限を一時的に 100% にして実行し、テストのコマンドが失敗することを確かめる（実測が 100% の場合は設定の確認だけでよい）。設定ファイルは変えず、コマンドの引数で渡す |
+| 10 | 追従ルールのコマンドが動く | `follow_ups` の `run` を実行し、`outputs` に意図しない差分が出ないか見る |
 
-- MUST: 7 と 8 は、実行するコマンドの一覧を示して承認を得てから実行する。データを作り直すもの、時間のかかるものは、その旨を添える
+- MUST: 7・9・10 は、実行するコマンドの一覧を示して承認を得てから実行する。データを作り直すもの、時間のかかるものは、その旨を添える
 - MUST: `cleanup` があれば、成否にかかわらず最後に実行する。`paths` や `when` の条件は、このテストでは無視して実行する
 - MUST: 失敗したら、**設定の誤り**（コマンド名・パス）、**環境の不足**（コンテナ未起動・依存の未インストール）、**元からのコードの失敗** のどれかを切り分ける
   - 設定の誤りは、修正案を示して承認を得て直し、その項目だけをやり直す
@@ -180,7 +210,7 @@ description: Guides the first-time setup of the issue-base skills in a repositor
   1. `/commit` で設定をコミットする（`.claude/` と `skills-lock.json`。置いた場合は Issue テンプレートも）
   2. プロダクトドキュメントを使うが、まだ無い場合は `/products-doc-manage --init`
   3. 最初の機能を `/issue-create` で起票する
-- 設定を後から変えるときは、`/issue-base-setup <項目>` か、ファイルの直接編集でよいことを伝える
+- 設定を後から変えるときは、`/base-setup <項目>` か、ファイルの直接編集でよいことを伝える
 
 ---
 

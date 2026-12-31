@@ -16,7 +16,7 @@
 4. 質問して確定した項目があれば、**実行の最後に** `.claude/issue-base.yml` への保存を提案する
 
 - MUST: 設定ファイルが無くても中断しない。自動検出で動かす
-- SHOULD: 設定ファイルが無い場合は、最後の報告で `/issue-base-setup` を 1 行で案内する
+- SHOULD: 設定ファイルが無い場合は、最後の報告で `/base-setup` を 1 行で案内する
 - MUST: 自動検出した値は、それを使う最初の操作の前にユーザーへ提示する（例: 「対象リポジトリ: `owner/name`、ベースブランチ: `main` として進めます」）
 - NEVER: 設定ファイルの存在を前提にしたエラーで止めない
 - NEVER: 特定のリポジトリ名・プロジェクト名・ブランチ名をスキル本文にハードコードしない
@@ -38,6 +38,7 @@
 | `docs_timing` | ドキュメント反映の時点。`before_push` / `before_commit` | products-doc-manage, commit, task-plan | 既定 `before_push` |
 | `diagrams.architecture` | アーキテクチャ図の維持（`architecture-diagram.md`） | products-doc-manage | 自動検出しない |
 | `spec.risk_assessment` | 仕様確定の前にリスク評価を行うか（`risk-assessment.md`） | spec-analyze, task-plan | 既定 `false` |
+| `testing` | 標準のテストルールの適用と、必須・推奨のレベル（`testing.md`） | base-setup, task-plan, pr-create, products-doc-manage | 自動検出しない。無ければルールを適用しない |
 | `follow_ups` | 追従ルール（`follow-ups.md`） | commit, task-plan, pr-create | 自動検出しない |
 | `labels` | タイトル種別 → ラベルの対応 | issue-create | `gh label list` と突き合わせ |
 | `branch_types` | ブランチ名の `<type>` 候補 | commit, pr-create, task-plan | 既定値（下記） |

@@ -1,0 +1,40 @@
+import { configDefaults, defineConfig } from "vitest/config";
+
+// テスト専用の DB。開発用の DB とは別の名前にし、.env からは読まない
+const TEST_DATABASE_URL = "postgresql://app:app@localhost:5432/app_test";
+
+export default defineConfig({
+  test: {
+    projects: [
+      {
+        extends: true,
+        test: {
+          name: "unit",
+          include: ["src/**/*.test.{ts,tsx}"],
+          exclude: [...configDefaults.exclude, "**/*.int.test.ts"],
+        },
+      },
+      // DB を使わない PJ では、この項目を消す
+      {
+        extends: true,
+        test: {
+          name: "integration",
+          include: ["src/**/*.int.test.ts"],
+          env: { DATABASE_URL: TEST_DATABASE_URL },
+          // 実行のたびにテスト専用の DB を作り直し、マイグレーションを当てる
+          globalSetup: ["src/testing/integration/global-setup.ts"],
+          // 1 つの DB を共有するため、ファイルを並列にしない
+          fileParallelism: false,
+        },
+      },
+    ],
+    coverage: {
+      provider: "v8",
+      // 一度も import されないファイルも分母に入る
+      include: ["src/**/*.{ts,tsx}"],
+      exclude: ["src/testing/**", "src/**/*.test.{ts,tsx}"],
+      reporter: ["text", "json-summary"],
+      thresholds: { lines: 80, statements: 80, functions: 80, branches: 80 },
+    },
+  },
+});
