@@ -1,5 +1,9 @@
 import { configDefaults, defineConfig } from "vitest/config";
 
+// package.json の scripts（--coverage が無いと、カバレッジの下限は判定されない）
+//   "test": "vitest run --coverage --project unit"
+//   "test:integration": "vitest run --project integration"
+
 // テスト専用の DB。開発用の DB とは別の名前にし、.env からは読まない
 const TEST_DATABASE_URL = "postgresql://app:app@localhost:5432/app_test";
 

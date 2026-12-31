@@ -158,6 +158,7 @@ description: Guides the first-time setup of the issue-base skills in a repositor
 | `boundary-mocks`・`coverage-map` | テストのドキュメント。境界の一覧を実際のコードから埋める | [`testing.md`](templates/testing.md) |
 
 - MUST: 既にある設定は置き換えず、足りない部分だけを足す。パス・パッケージ管理の道具・Node.js の版・ベースブランチは PJ に合わせる
+- MUST: `verify` と CI が実行するテストのコマンドで、カバレッジの下限が判定されるようにする（下限を設定に書いただけでは、判定されない道具がある）
 - MUST: 使わない層の設定は入れない。DB を使わない PJ にインテグレーションテストの設定を置かない
 - MUST: 入れるパッケージと変更するファイルを先に示し、承認を得る。版は、入れる時点の安定版を確認して決める
 - MUST: 入れた層ごとに、**実際のコードを確かめるテストを 1 件** 書く。必ず成功するだけのテストを書かない
