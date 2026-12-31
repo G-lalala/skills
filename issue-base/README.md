@@ -14,6 +14,7 @@ GitHub Issue を中心に開発を回すためのスキル群。
 
 ```
 issue-base/
+  issue-base-setup/SKILL.md    # 初期設定を質問しながら埋め、動作を確かめる
   issue-create/SKILL.md        # 機能内容から Issue を起票する
   spec-analyze/SKILL.md        # Issue に仕様（EARS）を書く
   task-plan/SKILL.md           # Issue に実装計画を書く
@@ -55,6 +56,8 @@ issue-base/
 Issue 本文のセクション分担は `references/issue-sections.md` を参照。
 
 ## 初回の実行
+
+`/issue-base-setup` を実行すると、質問に答えながら設定を埋め、検証コマンドや GitHub の操作が動くことまで確かめられる。
 
 設定が無くても自動検出で動く。検出できない項目（Projects の番号など）だけ聞かれ、
 実行の最後に `.claude/issue-base.yml` への保存を提案される。
