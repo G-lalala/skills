@@ -10,6 +10,7 @@ GitHub Issue の内容を分析し、対話的に不明点を解消しながら 
 対話・記述の言語は設定の `language`（既定 `ja`）に従う。
 
 > **共通仕様**（スキルディレクトリの 1 つ上 `../references/` にある）
+> - [`extensions.md`](../references/extensions.md) — PJ ごとの拡張の読み込み（**設定の解決より前に必ず行う**）
 > - [`config.md`](../references/config.md) — 設定の読み込みと自動検出
 > - [`gh-conventions.md`](../references/gh-conventions.md) — `gh` 操作・承認フロー・質問の作法・共通エラー
 > - [`issue-sections.md`](../references/issue-sections.md) — セクション契約・記載するセクション一覧・EARS 記法
@@ -31,7 +32,9 @@ GitHub Issue の内容を分析し、対話的に不明点を解消しながら 
 
 **設定の解決 → ヒアリング → 更新案の提示 → 承認 → Issue 更新** の順で動く。**ユーザーの承認なしに `gh issue edit` を実行しない。**
 
-### 0. 設定の解決
+### 0. PJ 拡張の読み込みと設定の解決
+
+`.claude/issue-base/extensions/common.md` と `.claude/issue-base/extensions/spec-analyze.md` があれば先に読み、`../references/extensions.md` の優先順位に従う。
 
 `../references/config.md` に従い、このスキルが使う項目を解決する。
 
@@ -40,6 +43,7 @@ GitHub Issue の内容を分析し、対話的に不明点を解消しながら 
 | `repo` | 対象リポジトリ | `gh repo view --json nameWithOwner` で検出 |
 | `issue_template` | セクション構成の確認 | `.github/ISSUE_TEMPLATE/` を探索。無ければ `../references/issue-sections.md` の表を正とする |
 | `docs_index` / `docs_root` | プロダクトドキュメントの参照先 | `docs/products.md` の存在を確認。無ければドキュメント参照をスキップする |
+| `spec.risk_assessment` | 仕様を書く前にリスク評価を行うか | `false`（行わない） |
 
 ### 1. Issue の読み取り
 
@@ -67,6 +71,8 @@ gh issue view <番号> --json number,title,body,labels,url
 - 既存機能との連携
 - 受入基準 (AC) として何を満たせば完了と言えるか
 
+- SHOULD: 技術的な制約は最後に確認する（業務上の意図を固めてから技術の話に降りる）
+
 アップデートの場合は、加えて以下を確認する。
 
 - EARS 記法で記述されているか
@@ -74,6 +80,11 @@ gh issue view <番号> --json number,title,body,labels,url
 - 曖昧な表現がないか
 - Issue の `## スコープ` と仕様の内容が食い違っていないか
 - 既存の「未決定事項」が解消できるか
+
+### 2.5. リスク評価と合意形成
+
+`spec.risk_assessment` が `true` のときだけ、`../references/risk-assessment.md` に従って行う。
+全リスクに方針が付くまで手順 3 へ進まない。「Issue を見送る」が選ばれたら、仕様を書かずに終了する。
 
 ### 3. 更新案の提示と確認
 
@@ -104,7 +115,8 @@ gh issue edit <番号> --body-file <本文を書き出した一時ファイル>
 
 - MUST: 本文は一時ファイル（スクラッチパッド配下）に書き出してから `--body-file` で渡す
 - MUST: `gh issue edit` は本文を **全文置換** する。必ず現在の本文を取得し、他セクションを保持したまま書き換える
-- NEVER: `## 概要` / `## 背景・課題` / `## スコープ`（`/issue-create` の担当）を書き換えない
+- NEVER: `## 概要` / `## 背景・課題` / `## スコープ`（`/issue-create` の担当）を書き換えない（例外は、リスク評価で前提の誤りが分かり、ユーザーが修正を承認した場合だけ）
+- MUST: 更新の直前に、担当外のセクションが元の本文と変わっていないことを `diff` で確かめる
 - NEVER: `# task-plan で記載` 配下（`/task-plan` の担当）を書き換えない
 - NOTE: 「未決定事項」のチェックボックスは、技術検討で決着した場合に限り `/task-plan` 側でもチェックが入る。既にチェック済みの項目を未チェックに戻さない
 

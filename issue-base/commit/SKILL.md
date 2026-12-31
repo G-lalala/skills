@@ -9,6 +9,7 @@ description: Selects files modified in the current session, runs /security-revie
 対話・記述の言語は設定の `language`（既定 `ja`）に従う。
 
 > **共通仕様**（スキルディレクトリの 1 つ上 `../references/` にある）
+> - [`extensions.md`](../references/extensions.md) — PJ ごとの拡張の読み込み（**設定の解決より前に必ず行う**）
 > - [`config.md`](../references/config.md) — 設定の読み込みと自動検出
 > - [`branch.md`](../references/branch.md) — ブランチ命名規則・マージ済み判定・作業ブランチの作成手順
 > - [`gh-conventions.md`](../references/gh-conventions.md) — `gh` 操作・承認フロー・共通エラー
@@ -29,7 +30,9 @@ description: Selects files modified in the current session, runs /security-revie
 
 このスキルは **提案 → セキュリティレビュー → 確認 → 実行** の順で動く。各ステップでユーザーの承認なしに次へ進まない（セキュリティレビューに問題があった場合は実行に進まない）。
 
-### 0. 設定の解決
+### 0. PJ 拡張の読み込みと設定の解決
+
+`.claude/issue-base/extensions/common.md` と `.claude/issue-base/extensions/commit.md` があれば先に読み、`../references/extensions.md` の優先順位に従う。
 
 `../references/config.md` に従い、このスキルが使う項目を解決する。
 
@@ -38,6 +41,8 @@ description: Selects files modified in the current session, runs /security-revie
 | `base_branch` (`<base>`) | コミットを止める関門の基準・作業ブランチの起点 | リポジトリのデフォルトブランチ |
 | `merge_strategy` | マージ済み判定の説明に使う | `gh repo view` の `*MergeAllowed` から判定 |
 | `branch_types` | ブランチ名の `<type>` 候補 | `../references/branch.md` の既定値 |
+| `docs_timing` / `docs_root` | コミット前にドキュメント反映を確認するか | `before_push`（コミット時は確認しない） |
+| `follow_ups` | 追従ルール | 何もしない |
 
 ### 1. セッション操作ファイルの特定
 
@@ -91,6 +96,17 @@ description: Selects files modified in the current session, runs /security-revie
 - 「セッション操作ファイル」と `git status` で変更ありとなっているファイルの**積集合**をコミット対象とする
 - セッションで触ったが `git status` に出ない（既にコミット済み等）ファイルは対象外
 - セッションで触っていないが変更がある既存ファイルは原則対象外（ただしユーザーが明示的に含めたい場合に備え、選別結果と一緒に「セッション外の変更ファイル」も別枠で表示する）
+
+### 3.5. ドキュメント反映の確認
+
+`docs_timing` が `before_commit` のときだけ行う（実装とドキュメントを同じコミットに含める運用）。
+
+- MUST: コミット対象に機能追加・仕様変更・運用手順の変更が含まれるのに `<docs_root>/` 配下の変更が 1 つも無い場合、先に `/products-doc-manage` を実行するかユーザーに確認する
+- ユーザーが不要と判断した場合と、リファクタ・テスト追加・設定変更だけの場合は、そのまま進む
+
+### 3.6. 追従ルールの実行
+
+設定に `follow_ups` があるときだけ、`../references/follow-ups.md`「`/commit` での扱い」に従う。
 
 ### 4. コミット計画の提案
 
@@ -202,6 +218,16 @@ description: Selects files modified in the current session, runs /security-revie
    ```
 4. `git status` で結果確認
 
+#### コミットがフックで失敗した場合
+
+`git commit` が pre-commit などの git フックで失敗した（終了コードが 0 以外）場合は、そこで中止する。
+
+- フックの出力を日本語に要約して **全文** ユーザーに表示する（ファイルパス・行番号・識別子はそのまま残す。フックがマスクした値を復元しない）
+- 「git フックがコミットを中止したため、コミットを中止しました。」と明示する
+- `git restore --staged <対象ファイル>` でステージングを解除する
+- 残りのコミットも実行せずにスキルを終了する。既に作成済みのコミットがあれば、その一覧を表示する
+- フックの出力に修正方法の案内があれば、それに従って修正するようユーザーに伝える（このスキルの中で修正・除外設定を行わない）
+
 ### 9. 完了報告
 
 - 作成されたコミットの一覧を `git log --oneline -<コミット数>` で表示
@@ -258,10 +284,12 @@ description: Selects files modified in the current session, runs /security-revie
 - MUST: マージ済み判定は PR の状態か `git diff origin/<base> HEAD` で行う（`git branch --merged` は squash / rebase 運用で機能しない）
 - MUST: 新しく作るブランチの起点は `origin/<base>` にする（現在の HEAD を起点にしない）
 - MUST: ブランチ名は `../references/branch.md` の命名規則に従う（`/pr-create` `/task-plan` と共通）
+- MUST: `follow_ups` に当てはまる変更は、生成物まで同じコミットに含める（`../references/follow-ups.md`）
 - MUST: コミット前に必ず `security-review` スキルを実行する（`Agent` ツール経由でサブエージェント内で実行する）
 - MUST: メインエージェントから `Skill({skill: "security-review"})` を直接呼ばない（メイン文脈が上書きされて commit フローに復帰できなくなるため）
 - MUST: `security-review` の結果（指摘内容・サマリ・ラベル）は日本語に翻訳してユーザーに表示する（ファイルパス・行番号・識別子・コード断片はそのまま残す）
 - MUST: セキュリティ問題が検出されたらコミットを実行せず終了する
+- MUST: `git commit` が git フックで失敗したら、フックの出力を表示し、ステージングを解除して終了する（残りのコミットも実行しない）
 - MUST: ステージングは `git add <files>` で対象ファイルだけを明示的に指定する
 - MUST: コミットメッセージは Conventional Commits 形式に従う
 - MUST: コミットメッセージは HEREDOC で渡す

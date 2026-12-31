@@ -1,6 +1,7 @@
 # 設定の読み込み（issue-base 共通）
 
 `issue-base` 配下のスキルは **プロジェクト固有の値をスキル内に持たない**。
+値で表せない手順の違いは `extensions.md` の仕組みで扱う。
 対象リポジトリの `.claude/issue-base.yml` から読み、無い項目は `gh` / `git` から自動検出する。
 
 各スキルは実行フローの最初に、**そのスキルが必要とする項目だけ** を解決する。
@@ -33,9 +34,16 @@
 | `issue_template` | Issue テンプレートのパス | issue-create, spec-analyze, task-plan | 下記「Issue テンプレートの検出」 |
 | `docs_index` | プロダクトドキュメントの索引 | products-doc-manage, spec-analyze, task-plan | `docs/products.md` の存在確認 |
 | `docs_root` | ドキュメント実体のディレクトリ | 同上 | `docs_index` の拡張子を除いたパス |
+| `docs_timing` | ドキュメント反映の時点。`before_push` / `before_commit` | products-doc-manage, commit, task-plan | 既定 `before_push` |
+| `diagrams.architecture` | アーキテクチャ図の維持（`architecture-diagram.md`） | products-doc-manage | 自動検出しない |
+| `spec.risk_assessment` | 仕様確定の前にリスク評価を行うか（`risk-assessment.md`） | spec-analyze, task-plan | 既定 `false` |
+| `follow_ups` | 追従ルール（`follow-ups.md`） | commit, task-plan, pr-create | 自動検出しない |
 | `labels` | タイトル種別 → ラベルの対応 | issue-create | `gh label list` と突き合わせ |
 | `branch_types` | ブランチ名の `<type>` 候補 | commit, pr-create, task-plan | 既定値（下記） |
 | `verify.lint` / `.test` / `.build` | 検証コマンド | pr-create | 下記「検証コマンドの検出」 |
+| `verify.integration` | インテグレーションテスト（本物の DB などを使うテスト）の検証コマンド | pr-create | 自動検出しない（設定にあるときだけ実行する） |
+| `verify.e2e` | E2E の検証コマンド | pr-create | 自動検出しない（設定にあるときだけ実行する） |
+| `verify.<任意の名前>` | PJ 独自の検証 | pr-create | 同上 |
 | `language` | 対話・記述の言語 | 全て | 既定 `ja` |
 
 ### 雛形
@@ -70,6 +78,8 @@ verify:
   lint: npm run lint
   test: npm run test
   build: npm run build
+  integration: npm run test:integration
+  e2e: npm run e2e
 
 language: ja
 ```
@@ -115,7 +125,7 @@ ls .github/ISSUE_TEMPLATE/ 2>/dev/null
 
 ### 検証コマンドの検出
 
-`pr-create` が base 取り込み後に実行する検証コマンド。設定に無ければ、この順で探す。
+`pr-create` が push の前に毎回実行する検証コマンド。`lint` / `test` / `build` は、設定に無ければこの順で探す。
 
 1. `package.json` の `scripts`（`lint` / `test` / `build` / `typecheck`）
 2. `Makefile` のターゲット（`lint` / `test` / `build`）
@@ -125,6 +135,30 @@ ls .github/ISSUE_TEMPLATE/ 2>/dev/null
 - MUST: 検出したコマンドは **実行前にユーザーへ提示** して承認を得る
 - MUST: 何も検出できなければ「検証コマンドが特定できない」と報告し、実行をスキップしてその旨を記録する
 - NEVER: 存在を確認していないコマンドを実行する
+
+`integration` と `e2e` は自動検出しない。どちらも起動済みの環境（DB など）やデータの作り直しを伴うことが多く、検出したコマンドが意図どおりに動く保証がないため。
+設定に `verify.integration` / `verify.e2e` があるときだけ実行し、無ければその検証は行わない（スキップした旨の報告も不要）。
+
+#### 検証コマンドの書き方
+
+コマンドの文字列か、条件を付けたマップで書く。文字列は `run` だけを書いたのと同じ。
+
+```yaml
+verify:
+  lint: npm run lint
+  build:
+    run: npm run build
+    when: after_merge            # always（既定） | after_merge（base を取り込んだときだけ）
+  e2e:
+    run: docker compose --profile e2e up --exit-code-from e2e e2e
+    paths: [src/**, e2e/**]      # ブランチの変更ファイルが 1 つも一致しなければ対象外
+    cleanup: docker compose --profile e2e rm -sfv e2e   # 成否にかかわらず最後に実行する
+    on_failure: docker compose --profile e2e logs app   # 失敗したとき、cleanup の前に実行して原因を調べる
+    note: 2 分ほどかかる。バックグラウンドで実行する      # 実行時の注意
+```
+
+- `paths` は `git diff --name-only origin/<base>...HEAD` の結果と突き合わせる
+- MUST: 対象外にした検証は、理由とともに報告する
 
 ### Projects の検出
 

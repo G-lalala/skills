@@ -13,6 +13,7 @@ GitHub Issue の `# spec-analyze で記載` 配下の仕様を分析し、技術
 また、`/spec-analyze` が残した「未決定事項」のうち技術検討で決着したものは、**チェックを入れて決定内容を反映する**（詳細は「未決定事項の棚卸し」）。
 
 > **共通仕様**（スキルディレクトリの 1 つ上 `../references/` にある）
+> - [`extensions.md`](../references/extensions.md) — PJ ごとの拡張の読み込み（**設定の解決より前に必ず行う**）
 > - [`config.md`](../references/config.md) — 設定の読み込みと自動検出
 > - [`gh-conventions.md`](../references/gh-conventions.md) — `gh` 操作・承認フロー・質問の作法・共通エラー
 > - [`issue-sections.md`](../references/issue-sections.md) — セクション契約・記載するセクション一覧
@@ -38,7 +39,9 @@ GitHub Issue の `# spec-analyze で記載` 配下の仕様を分析し、技術
 
 **仕様の確認 → 現ブランチの調査 → プロダクトドキュメントの調査 → 未決定事項の棚卸し → 技術検討のヒアリング → 更新案の提示 → 承認 → Issue 更新** の順で動く。**ユーザーの承認なしに `gh issue edit` を実行しない。**
 
-### 0. 設定の解決
+### 0. PJ 拡張の読み込みと設定の解決
+
+`.claude/issue-base/extensions/common.md` と `.claude/issue-base/extensions/task-plan.md` があれば先に読み、`../references/extensions.md` の優先順位に従う。
 
 `../references/config.md` に従い、このスキルが使う項目を解決する。
 
@@ -48,6 +51,9 @@ GitHub Issue の `# spec-analyze で記載` 配下の仕様を分析し、技術
 | `base_branch` (`<base>`) | 現ブランチの差分基準・作業ブランチの起点 | リポジトリのデフォルトブランチ |
 | `docs_index` / `docs_root` | プロダクトドキュメントの参照先 | `docs/products.md` の存在を確認。無ければ手順 3 をスキップする |
 | `branch_types` | ブランチ名の `<type>` 候補 | `../references/branch.md` の既定値 |
+| `docs_timing` | 完了報告で案内する手順の順番 | `before_push` |
+| `follow_ups` | 追従先の更新をタスクに含める | 含めない |
+| `spec.risk_assessment` | 合意済みのリスク方針を計画に落とすか | `false`。`true` なら `../references/risk-assessment.md`「`/task-plan` での扱い」に従う |
 
 ### 1. Issue の読み取り
 
@@ -82,6 +88,7 @@ git status --short                          # 未コミットの作業
 - MUST: 計画に登場するファイル・関数・テーブルは、実在するかを `Read` / `Grep` で確認してからタスクに書く（推測でパスを書かない）
 - MUST: 既に実装済みの内容がタスク候補に含まれていた場合は、タスクに起こさず「前提条件」に「実装済み」として記載する
 - SHOULD: 既存の構成・命名・依存関係のパターンを抽出し、それに沿った技術選択を推奨として提示する
+- MUST: 設定の `follow_ups` に当てはまる変更を計画する場合、追従先の更新をタスクに含める（`../references/follow-ups.md`）
 - SHOULD: リポジトリの `CLAUDE.md` に「ある変更をしたら別ファイルも追従させる」類のルールがある場合、該当する変更が含まれていれば追従先ファイルの更新をタスクに含める
 
 ### 3. プロダクトドキュメントの調査
@@ -209,7 +216,7 @@ gh issue edit <番号> --body-file <本文を書き出した一時ファイル>
 - MUST: プロダクトドキュメントが追従していないと判断した場合は、その旨と `/products-doc-manage` の実行提案を報告に含める
 - SHOULD: 技術選択の経緯やトレードオフを残したい場合は、`gh issue comment` で補足を残す
 - 実装中のタスク進捗は、Issue 本文のチェックボックスを更新して管理する旨を案内する
-- 次のアクションとして、**作業ブランチの作成** → 実装 → `/commit` → `/products-doc-manage` → `/pr-create` の流れを案内する
+- 次のアクションとして、**作業ブランチの作成** → 実装 → `/commit` → `/products-doc-manage` → `/pr-create` の流れを案内する（`docs_timing: before_commit` なら `/products-doc-manage` → `/commit` の順）
 
 **作業ブランチの案内（MUST）**
 

@@ -10,6 +10,7 @@ description: Creates a GitHub issue in the current repository from a feature des
 対話・記述の言語は設定の `language`（既定 `ja`）に従う。
 
 > **共通仕様**（スキルディレクトリの 1 つ上 `../references/` にある）
+> - [`extensions.md`](../references/extensions.md) — PJ ごとの拡張の読み込み（**設定の解決より前に必ず行う**）
 > - [`config.md`](../references/config.md) — 設定の読み込みと自動検出
 > - [`gh-conventions.md`](../references/gh-conventions.md) — `gh` 操作・承認フロー・質問の作法・共通エラー
 > - [`issue-sections.md`](../references/issue-sections.md) — Issue 本文のセクション契約・タイトル規則
@@ -31,7 +32,9 @@ description: Creates a GitHub issue in the current repository from a feature des
 
 このスキルは **設定の解決 → ヒアリング → 起票案の提示 → 確認 → 作成** の順で動く。**ユーザーの承認なしに `gh issue create` を実行しない。**
 
-### 0. 設定の解決
+### 0. PJ 拡張の読み込みと設定の解決
+
+`.claude/issue-base/extensions/common.md` と `.claude/issue-base/extensions/issue-create.md` があれば先に読み、`../references/extensions.md` の優先順位に従う。
 
 `../references/config.md` に従い、このスキルが使う項目を解決する。
 

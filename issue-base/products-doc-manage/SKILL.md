@@ -1,6 +1,6 @@
 ---
 name: products-doc-manage
-description: Keeps the in-repo product documentation (index, domain specs, ADRs, glossary) in sync with the code by reading the issues and PRs behind unpushed commits. Run before pushing. Triggers when the user asks to update the docs, "ドキュメントを更新して", "仕様書を反映して", "push 前に反映して", or invokes /products-doc-manage.
+description: Keeps the in-repo product documentation (index, domain specs, ADRs, glossary) in sync with the code by reading the issues and PRs behind uncommitted work and unpushed commits. Run before committing or before pushing, depending on the project config. Triggers when the user asks to update the docs, "ドキュメントを更新して", "仕様書を反映して", "コミット前に反映して", "push 前に反映して", or invokes /products-doc-manage.
 ---
 
 # Products Document Manager
@@ -11,6 +11,7 @@ description: Keeps the in-repo product documentation (index, domain specs, ADRs,
 対話・記述の言語は設定の `language`（既定 `ja`）に従う。
 
 > **共通仕様**（スキルディレクトリの 1 つ上 `../references/` にある）
+> - [`extensions.md`](../references/extensions.md) — PJ ごとの拡張の読み込み（**設定の解決より前に必ず行う**）
 > - [`config.md`](../references/config.md) — 設定の読み込みと自動検出
 > - [`gh-conventions.md`](../references/gh-conventions.md) — `gh` 操作・承認フロー・共通エラー
 > - [`issue-sections.md`](../references/issue-sections.md) — Issue 本文のセクション契約（情報源の読み分けに使う）
@@ -23,14 +24,15 @@ description: Keeps the in-repo product documentation (index, domain specs, ADRs,
 ## 起動方法
 
 - `/products-doc-manage`
-  未 push のコミットを対象に、紐づく Issue / PR を読み取ってドキュメントへ反映する。**push 前の実行を想定**。
+  未コミットの変更と未 push のコミットを対象に、紐づく Issue / PR を読み取ってドキュメントへ反映する。
+  実行する時点は設定の `docs_timing` で決まる（`before_push` = push 前・既定 / `before_commit` = コミット前）。
 - `/products-doc-manage <issue番号 or PR番号>`
   対象を明示して反映する。マージ済み PR の取りこぼしを後から埋める場合に使う。
 - `/products-doc-manage --init`
   ドキュメント一式の雛形を作成する（初回のみ）。
 - `/products-doc-manage --audit`
   書き込みは行わず、未反映の Issue / PR と、ドキュメントとコードの乖離のみを報告する。
-- 「ドキュメントを更新して」「push 前に仕様を反映して」など自然言語での依頼
+- 「ドキュメントを更新して」「仕様を反映して」など自然言語での依頼
 
 ---
 
@@ -73,7 +75,9 @@ description: Keeps the in-repo product documentation (index, domain specs, ADRs,
 
 **対象の特定 → 情報収集 → 反映案の提示 → 承認 → 書き込み** の順で動く。**ユーザーの承認なしにドキュメントを書き換えない。**
 
-### 0. 設定の解決
+### 0. PJ 拡張の読み込みと設定の解決
+
+`.claude/issue-base/extensions/common.md` と `.claude/issue-base/extensions/products-doc-manage.md` があれば先に読み、`../references/extensions.md` の優先順位に従う。
 
 `../references/config.md` に従い、このスキルが使う項目を解決する。
 
@@ -82,16 +86,22 @@ description: Keeps the in-repo product documentation (index, domain specs, ADRs,
 | `repo` | 対象リポジトリ | `gh repo view --json nameWithOwner` で検出 |
 | `docs_index` / `docs_root` | ドキュメントの配置 | 既定 `docs/products.md` / `docs/products`。存在しなければ `--init` を提案する |
 | `base_branch` | `@{u}` が解決できない場合の代替基準 | リポジトリのデフォルトブランチ |
+| `docs_timing` | 主な対象と、反映後のコミットの案内 | `before_push` |
+| `diagrams.architecture` | アーキテクチャ図の維持 | 図の維持を行わない |
 
 ### 1. 対象の特定
 
 ```bash
+git status --short                    # 未コミットの変更
+git diff HEAD --stat                  # 未コミットの差分
 git log @{u}..HEAD --oneline          # 未 push のコミット
 git diff @{u}...HEAD --stat           # 変更ファイル
 git branch --show-current
 ```
 
-- 未 push コミットが無い場合は、直近のコミット範囲を確認してユーザーに対象を尋ねる
+- MUST: `docs_timing: before_commit` では **未コミットの変更を第一の対象** とする。`before_push` では未 push のコミットを第一の対象とする
+- 未コミットの変更と未 push のコミットの両方がある場合は、合わせて 1 つの反映対象として扱う
+- どちらも無い場合は、直近のコミット範囲を確認してユーザーに対象を尋ねる
 - ブランチ名・コミットメッセージ・PR 本文から Issue 番号（`#12`）を抽出する
 - 引数で Issue / PR 番号が渡された場合はそれを対象にする
 - SHOULD: `<docs_index>` の「反映履歴」と突き合わせ、**未反映の Issue / PR** を検出する
@@ -126,6 +136,7 @@ gh pr list --search "<コミットSHA>" --state all --json number,title,url
 
 - `<docs_index>` の「ドメイン一覧」の **対象パス** 列と変更ファイルを突き合わせ、更新すべきドメインを決める
 - 既存ドメインに当てはまらない場合は、新規ドメインの追加をユーザーに提案してから作成する
+- 設定に `diagrams.architecture` がある場合は、`../references/architecture-diagram.md` に従って図を作り直すか判定する
 - 業務背景・判断理由のうち、**後から「なぜ」を問われる類のもの** は ADR に切り出す
 
 ADR に切り出す基準（1 つでも当てはまれば ADR を作る）:
@@ -149,7 +160,7 @@ ADR に切り出す基準（1 つでも当てはまれば ADR を作る）:
 3. 更新したファイル一覧と、ADR に記録した判断を要約して報告する
 
 - MUST: 更新日は `git log -1 --format=%ad --date=short` など **リポジトリ上の日付** から取得する（推測で日付を書かない）
-- SHOULD: コミットは作らず、変更をワークツリーに残してユーザーに委ねる。コミットが必要な場合は `/commit` を案内する
+- MUST: コミットは作らず、変更をワークツリーに残して `/commit` を案内する。`docs_timing: before_commit` では **実装と同じコミットに含める** よう伝える
 - SHOULD: 反映漏れの Issue / PR が残っている場合は、番号を挙げて報告する
 
 ---
@@ -199,7 +210,7 @@ ADR に切り出す基準（1 つでも当てはまれば ADR を作る）:
 
 - 仕様の詳細は `<docs_root>/domains/` を参照する
 - 判断の経緯は `<docs_root>/decisions/` を参照する
-- 更新は `/products-doc-manage` で行い、push 前に実行する
+- 更新は `/products-doc-manage` で行い、<`docs_timing` に応じて「コミット前」または「push 前」> に実行する
 ```
 
 - MUST: 索引には **リンクと 1 行要約以上のことを書かない**。肥大化させない
@@ -368,6 +379,7 @@ ADR に切り出す基準（1 つでも当てはまれば ADR を作る）:
 - コードに存在するが、どのドメイン仕様にも記載が無い機能（対象パス外のディレクトリ）
 - Issue 番号が付いていない仕様行
 - 「業務背景」が空のドメインファイル
+- 設定に `diagrams.architecture` がある場合は、`../references/architecture-diagram.md`「`--audit` で見ること」
 
 ---
 
@@ -393,7 +405,8 @@ ADR に切り出す基準（1 つでも当てはまれば ADR を作る）:
 - MUST: コードに書かれていない業務背景・判断理由を優先的に拾う。コードを読めば分かることの転記に時間を使わない
 - MUST: 書き込み前にユーザーの承認を得る
 - MUST: `<docs_index>` は索引に徹し、詳細は `<docs_root>/` 配下に置く
-- SHOULD: push 前に実行する運用とし、実行後の差分は `/commit` でコミットする
+- MUST: 実行する時点は設定の `docs_timing` に従い、実行後の差分は `/commit` でコミットする
+- 対象の PR がまだ無い場合は、Issue とコード差分を情報源にする（PR は必須ではない）
 - SHOULD: 1 回の実行で扱う Issue / PR が多い場合は、ドメイン単位に分けて順に確認する
 - NEVER: リポジトリ名・ドキュメントパスをスキル本文にハードコードしない
 - NEVER: 推測でドキュメントを書かない。不明点はユーザーに 1 つずつ質問する

@@ -5,6 +5,8 @@ description: 未コミットの変更を、セキュリティレビューとREAD
 
 # commit-docs
 
+> **PJ 拡張**: `.claude/issue-base/extensions/common.md` と `.claude/issue-base/extensions/commit-docs.md` があれば最初に読み、このファイルと食い違う場合は拡張を優先する。
+
 未コミットの変更を安全に整理してコミットするスキル。コミット前に 2 種類のサブエージェントによる検査（セキュリティレビュー / README リンク整合）を必ず通し、両方クリアした場合のみコミットする。
 
 ## 実行手順

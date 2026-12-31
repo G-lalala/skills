@@ -10,6 +10,7 @@ push 前に **base がどれだけ進んだか** と **コンフリクトの有�
 対話・記述の言語は設定の `language`（既定 `ja`）に従う。
 
 > **共通仕様**（スキルディレクトリの 1 つ上 `../references/` にある）
+> - [`extensions.md`](../references/extensions.md) — PJ ごとの拡張の読み込み（**設定の解決より前に必ず行う**）
 > - [`config.md`](../references/config.md) — 設定の読み込みと自動検出
 > - [`branch.md`](../references/branch.md) — ブランチ命名規則・マージ済み判定・リカバリ手順
 > - [`gh-conventions.md`](../references/gh-conventions.md) — `gh` 操作・承認フロー・共通エラー
@@ -27,9 +28,11 @@ push 前に **base がどれだけ進んだか** と **コンフリクトの有�
 
 ---
 
-## 実行フロー（手順 0）
+## 事前準備
 
-### 0. 設定の解決
+### 0. PJ 拡張の読み込みと設定の解決
+
+`.claude/issue-base/extensions/common.md` と `.claude/issue-base/extensions/pr-create.md` があれば先に読み、`../references/extensions.md` の優先順位に従う。
 
 `../references/config.md` に従い、このスキルが使う項目を解決する。
 
@@ -38,7 +41,9 @@ push 前に **base がどれだけ進んだか** と **コンフリクトの有�
 | `repo` | 対象リポジトリの表示 | `gh repo view --json nameWithOwner` で検出 |
 | `base_branch` (`<base>`) | PR のベース | リポジトリのデフォルトブランチ |
 | `merge_strategy` | 完了報告で案内するマージコマンド | `gh repo view` の `*MergeAllowed` から判定 |
-| `verify.lint` / `.test` / `.build` | base 取り込み後の検証 | `package.json` / `Makefile` 等から検出し、実行前に確認を取る |
+| `verify.lint` / `.test` / `.build` | push 前の検証 | `package.json` / `Makefile` 等から検出し、実行前に確認を取る |
+| `verify.integration` / `.e2e` / その他の任意の名前 | push 前の検証 | 自動検出しない。未設定なら実行しない |
+| `follow_ups` | PR 本文に転記するチェックリスト | 転記しない |
 | `docs_index` | ドキュメント更新の要否確認 | `docs/products.md` の存在を確認。無ければ確認をスキップ |
 
 - MUST: base 追従は **merge**（`git merge origin/<base>`）で行う。push 済みブランチを rebase しない
@@ -87,7 +92,7 @@ GitHub の PR も同じ判定をしており、base が進んだだけでは `me
 
 ## 実行フロー
 
-**事前チェック → base 差分の判定 → 取り込み（必要な場合）→ push → PR 作成 → 報告** の順で動く。
+**事前チェック → base 差分の判定 → 取り込み（必要な場合）→ push 前の検証 → push → PR 作成 → 報告** の順で動く。
 **ユーザーの承認なしに `git push` と `gh pr create` を実行しない。**
 
 ### 1. 事前チェック
@@ -161,7 +166,7 @@ git merge --no-commit --no-ff origin/<base>; git merge --abort
 
 #### A. `HEAD..origin/<base>` が空（`<base>` は進んでいない）
 
-そのまま手順 4（push）へ進む。取り込みは不要。
+取り込みは不要。手順 3（push 前の検証）へ進む。
 
 #### B. `<base>` は進んだが、コンフリクトなし
 
@@ -171,7 +176,7 @@ git merge --no-commit --no-ff origin/<base>; git merge --abort
   - 「ただし `<base>` 側の変更と噛み合わずビルド／テストが落ちる可能性（セマンティックコンフリクト）があります」
 - `AskUserQuestion` で選択させる
   - `<base> を取り込む（推奨）` — `git merge origin/<base>` して手順 3 へ
-  - `取り込まずに push` — 手順 4 へ
+  - `取り込まずに push` — 手順 3 へ
 - MUST: `<base>` 側の変更ファイルと自分のブランチの変更ファイルに **重なりがある** 場合は、「取り込む」を強く推奨する旨を添える
   ```bash
   comm -12 <(git diff --name-only HEAD...origin/<base> | sort) \
@@ -189,17 +194,18 @@ git merge --no-commit --no-ff origin/<base>; git merge --abort
   - NEVER: 内容を理解しないままコンフリクトマーカーを消さない
 - 解消後 `git add <解消したファイル>` → `git commit`（マージコミットのメッセージは既定のままでよい）
 
-### 3. 取り込み後の検証
+### 3. push 前の検証
 
-`<base>` を取り込んだ場合のみ実行する。
-コマンドは手順 0 で解決した `verify.lint` / `verify.test` / `verify.build` を使う。
+`<base>` を取り込んだかどうかに関係なく、**push の前に毎回** 実行する。
+コマンドは手順 0 で解決した `verify` の各項目を、書かれた順に **すべて** 使う。
+項目が `when` / `paths` などの条件を持つ場合は、`../references/config.md`「検証コマンドの書き方」に従って対象かどうかを判定する。
 
 - MUST: 実行するコマンドを **実行前にユーザーへ提示** して承認を得る（`../references/config.md`「検証コマンドの検出」）
-- MUST: 取り込んだ場合は最低でも `lint` と `test` を実行する。これがセマンティックコンフリクトを拾う唯一の手段
+- MUST: 解決できた検証は、条件で対象外になったものを除いてすべて実行する。対象外にしたものは、理由とともに PR 本文と報告に書く
+- `<base>` を取り込んだ場合は、この検証がセマンティックコンフリクトを拾う唯一の手段になる
+- MUST: 1 つでも失敗したら **push も PR 作成もしない**。失敗した検証とその出力を報告し、修正するかユーザーに確認する
 - MUST: 落ちた場合は原因を切り分けて報告する（自分の変更由来か、`<base>` 取り込み由来か）
 - MUST: 検証コマンドが特定できない場合は「検証をスキップした」と明示して報告する。存在しないコマンドを推測で実行しない
-- SHOULD: `build` は変更範囲が広い場合や型定義に触れた場合に実行する
-- 失敗した場合は push せず、修正するかユーザーに確認する
 
 ### 4. push
 
@@ -238,8 +244,7 @@ Closes #<番号>
 
 ## 動作確認
 
-- [ ] `<verify.lint>` パス
-- [ ] `<verify.test>` パス
+- [ ] `<verify の各コマンド>` パス（1 項目 1 行。条件で対象外なら「対象外（理由）」と書く）
 - [ ] <Issue の task-plan「手動確認手順」に沿った確認結果>
 
 ## レビュー観点
@@ -248,14 +253,14 @@ Closes #<番号>
 
 ## 備考
 
-- <リポジトリの CLAUDE.md に追従ルールがあり、該当する変更を含む場合はそのチェックリストを転記する>
+- <`follow_ups` または CLAUDE.md の追従ルールに該当する変更を含む場合は、そのチェックリストを転記する>
 ```
 
 - MUST: 本文は一時ファイルに書き出し、`--body-file` で渡す。ヒアドキュメントは Markdown のバッククォートやテーブルが壊れやすい
 - MUST: `## やったこと` は `git log --oneline origin/<base>..HEAD` と `git diff --stat origin/<base>...HEAD` の実際の差分から書く。Issue の計画をそのまま写さない
 - MUST: Issue 番号が特定できる場合は `Closes #<番号>` を必ず入れる
   - 起動時の引数 → ブランチ名の数字 → コミットメッセージ内の `#<番号>` の順で推測し、**推測した場合は必ずユーザーに確認する**
-- MUST: リポジトリの `CLAUDE.md` に「ある変更をしたら別ファイルも追従させる」類のルールがあり、該当する変更が含まれる場合、そのチェックリストを `## 備考` に転記する
+- MUST: 設定の `follow_ups`（`../references/follow-ups.md`）か、リポジトリの `CLAUDE.md` に「ある変更をしたら別ファイルも追従させる」類のルールがあり、該当する変更が含まれる場合、そのチェックリストを `## 備考` に転記する
 - MUST: `## 動作確認` のチェックは、**実際に実行して通ったものだけ** をチェック済みにする。未実施は未チェックのまま残す。検証コマンドが特定できなかった場合は該当行を削除する
 - NEVER: 実行していないテストを「パス」と書かない
 
@@ -329,7 +334,7 @@ gh pr create \
 | push が non-fast-forward で拒否 | `git fetch origin` → `git merge origin/<現在のブランチ>` で取り込む。force push はしない |
 | 同じブランチの PR が既に存在する | `gh pr view` で既存 PR を提示し、新規作成ではなく push のみで更新される旨を伝える |
 | 検証コマンドが特定できない | 検証をスキップし、その旨を PR 本文と報告に明記する。存在しないコマンドを推測で実行しない |
-| 取り込み後に lint / test が落ちる | 自分の変更由来か `<base>` 取り込み由来かを切り分けて報告し、push せず指示を仰ぐ |
+| push 前の検証が落ちる | 自分の変更由来か `<base>` 取り込み由来かを切り分けて報告し、push せず指示を仰ぐ |
 | コンフリクト解消の判断がつかない | 解消せず `git merge --abort` し、コンフリクト箇所をユーザーに提示して判断を仰ぐ |
 | PR 作成後に base を取り込みたくなった | `git merge origin/<base>` → `git push`。PR は自動で更新される（再作成不要） |
 
@@ -341,7 +346,7 @@ gh pr create \
 - MUST: push と `gh pr create` の前に、必ずユーザーの承認を得る
 - MUST: push 前に `git fetch origin <base>` して base 差分を判定する
 - MUST: コンフリクトがある場合のみ取り込みを必須とし、無い場合は取り込みの要否をユーザーに選ばせる
-- MUST: base を取り込んだ場合は `lint` と `test` を実行してから push する
+- MUST: 設定された検証（`verify`）を実行し、すべて通ってから push する
 - MUST: base の取り込みは `git merge` で行う
 - MUST: PR 本文は一時ファイルに書き出して `--body-file` で渡す
 - MUST: PR タイトルは Conventional Commits 形式・70 文字以内

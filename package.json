@@ -1,0 +1,30 @@
+{
+  "name": "@g-lalala/skills",
+  "version": "1.0.0",
+  "description": "GitHub Issue を中心に開発を回す Claude Code スキル群。PJ ごとの設定・拡張を保ったまま npm で更新できる",
+  "type": "module",
+  "bin": {
+    "g-skills": "bin/g-skills.mjs"
+  },
+  "files": [
+    "bin",
+    "src",
+    "issue-base",
+    "estimate-phase"
+  ],
+  "scripts": {
+    "postinstall": "node src/postinstall.mjs",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/G-lalala/skills.git"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "license": "UNLICENSED"
+}
