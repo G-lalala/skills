@@ -9,13 +9,13 @@ description: Pushes the current branch to origin and opens a pull request agains
 push 前に **base がどれだけ進んだか** と **コンフリクトの有無** を判定し、取り込みが必要かどうかを機械的に決める。
 対話・記述の言語は設定の `language`（既定 `ja`）に従う。
 
-> **共通仕様**（スキルディレクトリの 1 つ上 `../references/` にある）
-> - [`extensions.md`](../references/extensions.md) — PJ ごとの拡張の読み込み（**設定の解決より前に必ず行う**）
-> - [`config.md`](../references/config.md) — 設定の読み込みと自動検出
-> - [`branch.md`](../references/branch.md) — ブランチ命名規則・マージ済み判定・リカバリ手順
-> - [`gh-conventions.md`](../references/gh-conventions.md) — `gh` 操作・承認フロー・共通エラー
+> **共通仕様**（このスキルの `references/` にある）
+> - [`extensions.md`](references/extensions.md) — PJ ごとの拡張の読み込み（**設定の解決より前に必ず行う**）
+> - [`config.md`](references/config.md) — 設定の読み込みと自動検出
+> - [`branch.md`](references/branch.md) — ブランチ命名規則・マージ済み判定・リカバリ手順
+> - [`gh-conventions.md`](references/gh-conventions.md) — `gh` 操作・承認フロー・共通エラー
 >
-> これらが読めない場合は、スキル群が分割インストールされている。ユーザーにその旨を伝えたうえで、
+> これらが読めない場合は、インストールが壊れている。ユーザーにその旨を伝えたうえで、
 > ベースブランチを `gh repo view --json defaultBranchRef` で検出し、承認を得てから push / PR 作成する最低限の手順で進める。
 >
 > 本文中の `<base>` はベースブランチを指す。手順 0 で解決する。
@@ -32,9 +32,9 @@ push 前に **base がどれだけ進んだか** と **コンフリクトの有�
 
 ### 0. PJ 拡張の読み込みと設定の解決
 
-`.claude/issue-base/extensions/common.md` と `.claude/issue-base/extensions/pr-create.md` があれば先に読み、`../references/extensions.md` の優先順位に従う。
+`.claude/issue-base/extensions/common.md` と `.claude/issue-base/extensions/pr-create.md` があれば先に読み、`references/extensions.md` の優先順位に従う。
 
-`../references/config.md` に従い、このスキルが使う項目を解決する。
+`references/config.md` に従い、このスキルが使う項目を解決する。
 
 | 項目 | 用途 | 未設定時 |
 |------|------|---------|
@@ -106,7 +106,7 @@ git log --oneline -10
 git fetch origin <base>
 ```
 
-続けて、現在のブランチが既にマージ済みでないかを確認する（判定方法は `../references/branch.md`「マージ済み判定」）。
+続けて、現在のブランチが既にマージ済みでないかを確認する（判定方法は `references/branch.md`「マージ済み判定」）。
 
 ```bash
 gh pr list --head <branch> --state all --json number,state,mergedAt
@@ -126,17 +126,17 @@ gh pr list --head <branch> --state all --json number,state,mergedAt
 
 #### `<base>` 上にいた場合のリカバリ
 
-このスキルに来た時点で `<base>` 上にいるのは **本来ありえない状態**（ブランチは実装着手前か `/commit` 時点で切られているはず）。事故として扱い、`../references/branch.md`「`<base>` 上にコミットしてしまった場合のリカバリ」に従って復旧する。
+このスキルに来た時点で `<base>` 上にいるのは **本来ありえない状態**（ブランチは実装着手前か `/commit` 時点で切られているはず）。事故として扱い、`references/branch.md`「`<base>` 上にコミットしてしまった場合のリカバリ」に従って復旧する。
 
 - MUST: 再発防止として、実装着手前または `/commit` 時点でブランチを切る運用を案内する
-- ブランチ名は `../references/branch.md`「ブランチ命名規則」に従って提案し、承認を得てから作成する
+- ブランチ名は `references/branch.md`「ブランチ命名規則」に従って提案し、承認を得てから作成する
 
 #### マージ済みブランチにいた場合のリカバリ
 
 役目を終えた（既に `<base>` へマージ済みの）ブランチにコミットを積み増した状態。
 このまま PR を作ると、**squash 済みの古いコミットが差分に混ざる**。
 
-`../references/branch.md`「マージ済みブランチに積み増してしまった場合のリカバリ」に従う。
+`references/branch.md`「マージ済みブランチに積み増してしまった場合のリカバリ」に従う。
 
 - SHOULD: 再発防止として、`/commit` 時点でマージ済み判定が入る運用を案内する
 - NEVER: マージ済みブランチのまま push して PR を作成する
@@ -198,9 +198,9 @@ git merge --no-commit --no-ff origin/<base>; git merge --abort
 
 `<base>` を取り込んだかどうかに関係なく、**push の前に毎回** 実行する。
 コマンドは手順 0 で解決した `verify` の各項目を、書かれた順に **すべて** 使う。
-項目が `when` / `paths` などの条件を持つ場合は、`../references/config.md`「検証コマンドの書き方」に従って対象かどうかを判定する。
+項目が `when` / `paths` などの条件を持つ場合は、`references/config.md`「検証コマンドの書き方」に従って対象かどうかを判定する。
 
-- MUST: 実行するコマンドを **実行前にユーザーへ提示** して承認を得る（`../references/config.md`「検証コマンドの検出」）
+- MUST: 実行するコマンドを **実行前にユーザーへ提示** して承認を得る（`references/config.md`「検証コマンドの検出」）
 - MUST: 解決できた検証は、条件で対象外になったものを除いてすべて実行する。対象外にしたものは、理由とともに PR 本文と報告に書く
 - `<base>` を取り込んだ場合は、この検証がセマンティックコンフリクトを拾う唯一の手段になる
 - MUST: 1 つでも失敗したら **push も PR 作成もしない**。失敗した検証とその出力を報告し、修正するかユーザーに確認する
@@ -260,7 +260,7 @@ Closes #<番号>
 - MUST: `## やったこと` は `git log --oneline origin/<base>..HEAD` と `git diff --stat origin/<base>...HEAD` の実際の差分から書く。Issue の計画をそのまま写さない
 - MUST: Issue 番号が特定できる場合は `Closes #<番号>` を必ず入れる
   - 起動時の引数 → ブランチ名の数字 → コミットメッセージ内の `#<番号>` の順で推測し、**推測した場合は必ずユーザーに確認する**
-- MUST: 設定の `follow_ups`（`../references/follow-ups.md`）か、リポジトリの `CLAUDE.md` に「ある変更をしたら別ファイルも追従させる」類のルールがあり、該当する変更が含まれる場合、そのチェックリストを `## 備考` に転記する
+- MUST: 設定の `follow_ups`（`references/follow-ups.md`）か、リポジトリの `CLAUDE.md` に「ある変更をしたら別ファイルも追従させる」類のルールがあり、該当する変更が含まれる場合、そのチェックリストを `## 備考` に転記する
 - MUST: `## 動作確認` のチェックは、**実際に実行して通ったものだけ** をチェック済みにする。未実施は未チェックのまま残す。検証コマンドが特定できなかった場合は該当行を削除する
 - NEVER: 実行していないテストを「パス」と書かない
 
@@ -313,13 +313,13 @@ gh pr create \
 
 ## ブランチ命名規則
 
-`../references/branch.md`「ブランチ命名規則」に従う（`/commit` `/task-plan` と共通）。
+`references/branch.md`「ブランチ命名規則」に従う（`/commit` `/task-plan` と共通）。
 
 ---
 
 ## エラー対応
 
-共通のエラー対応は `../references/gh-conventions.md` を参照する。このスキル固有のものは以下。
+共通のエラー対応は `references/gh-conventions.md` を参照する。このスキル固有のものは以下。
 
 | 事象 | 対処 |
 |------|------|
@@ -342,7 +342,7 @@ gh pr create \
 
 ## ルール
 
-- MUST: 対象リポジトリ・ベースブランチ・マージ戦略・検証コマンドは **設定または自動検出** で決める（`../references/config.md`）
+- MUST: 対象リポジトリ・ベースブランチ・マージ戦略・検証コマンドは **設定または自動検出** で決める（`references/config.md`）
 - MUST: push と `gh pr create` の前に、必ずユーザーの承認を得る
 - MUST: push 前に `git fetch origin <base>` して base 差分を判定する
 - MUST: コンフリクトがある場合のみ取り込みを必須とし、無い場合は取り込みの要否をユーザーに選ばせる

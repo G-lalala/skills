@@ -10,13 +10,13 @@ description: Keeps the in-repo product documentation (index, domain specs, ADRs,
 情報源はコード差分と、それに紐づく **GitHub Issue / PR**（本文・コメント・レビュー議論）。
 対話・記述の言語は設定の `language`（既定 `ja`）に従う。
 
-> **共通仕様**（スキルディレクトリの 1 つ上 `../references/` にある）
-> - [`extensions.md`](../references/extensions.md) — PJ ごとの拡張の読み込み（**設定の解決より前に必ず行う**）
-> - [`config.md`](../references/config.md) — 設定の読み込みと自動検出
-> - [`gh-conventions.md`](../references/gh-conventions.md) — `gh` 操作・承認フロー・共通エラー
-> - [`issue-sections.md`](../references/issue-sections.md) — Issue 本文のセクション契約（情報源の読み分けに使う）
+> **共通仕様**（このスキルの `references/` にある）
+> - [`extensions.md`](references/extensions.md) — PJ ごとの拡張の読み込み（**設定の解決より前に必ず行う**）
+> - [`config.md`](references/config.md) — 設定の読み込みと自動検出
+> - [`gh-conventions.md`](references/gh-conventions.md) — `gh` 操作・承認フロー・共通エラー
+> - [`issue-sections.md`](references/issue-sections.md) — Issue 本文のセクション契約（情報源の読み分けに使う）
 >
-> これらが読めない場合は、スキル群が分割インストールされている。ユーザーにその旨を伝えたうえで、
+> これらが読めない場合は、インストールが壊れている。ユーザーにその旨を伝えたうえで、
 > ドキュメント配置を `docs/products.md` 既定として進める。
 >
 > 本文中の `<docs_index>` / `<docs_root>` はドキュメントのパスを指す。手順 0 で解決する。
@@ -77,9 +77,9 @@ description: Keeps the in-repo product documentation (index, domain specs, ADRs,
 
 ### 0. PJ 拡張の読み込みと設定の解決
 
-`.claude/issue-base/extensions/common.md` と `.claude/issue-base/extensions/products-doc-manage.md` があれば先に読み、`../references/extensions.md` の優先順位に従う。
+`.claude/issue-base/extensions/common.md` と `.claude/issue-base/extensions/products-doc-manage.md` があれば先に読み、`references/extensions.md` の優先順位に従う。
 
-`../references/config.md` に従い、このスキルが使う項目を解決する。
+`references/config.md` に従い、このスキルが使う項目を解決する。
 
 | 項目 | 用途 | 未設定時 |
 |------|------|---------|
@@ -124,7 +124,7 @@ gh pr list --search "<コミットSHA>" --state all --json number,title,url
 | Issue / PR のコメント・レビュー議論 | **却下された案・トレードオフ・運用上の制約** → ADR |
 | コード差分 | 実際に何が実装されたか（仕様との差分検出） |
 
-セクションの意味は `../references/issue-sections.md` を参照する。
+セクションの意味は `references/issue-sections.md` を参照する。
 `issue-base` のスキル群で起票されていない Issue（セクションが無い）の場合は、本文全体とコメントから同じ観点を拾う。
 
 - MUST: Issue 本文だけでなく **コメント欄も読む**。業務背景や「なぜこうしなかったか」はコメントに落ちていることが多い
@@ -136,7 +136,7 @@ gh pr list --search "<コミットSHA>" --state all --json number,title,url
 
 - `<docs_index>` の「ドメイン一覧」の **対象パス** 列と変更ファイルを突き合わせ、更新すべきドメインを決める
 - 既存ドメインに当てはまらない場合は、新規ドメインの追加をユーザーに提案してから作成する
-- 設定に `diagrams.architecture` がある場合は、`../references/architecture-diagram.md` に従って図を作り直すか判定する
+- 設定に `diagrams.architecture` がある場合は、`references/architecture-diagram.md` に従って図を作り直すか判定する
 - 業務背景・判断理由のうち、**後から「なぜ」を問われる類のもの** は ADR に切り出す
 
 ADR に切り出す基準（1 つでも当てはまれば ADR を作る）:
@@ -379,13 +379,13 @@ ADR に切り出す基準（1 つでも当てはまれば ADR を作る）:
 - コードに存在するが、どのドメイン仕様にも記載が無い機能（対象パス外のディレクトリ）
 - Issue 番号が付いていない仕様行
 - 「業務背景」が空のドメインファイル
-- 設定に `diagrams.architecture` がある場合は、`../references/architecture-diagram.md`「`--audit` で見ること」
+- 設定に `diagrams.architecture` がある場合は、`references/architecture-diagram.md`「`--audit` で見ること」
 
 ---
 
 ## エラー対応
 
-共通のエラー対応は `../references/gh-conventions.md` を参照する。このスキル固有のものは以下。
+共通のエラー対応は `references/gh-conventions.md` を参照する。このスキル固有のものは以下。
 
 | 事象 | 対処 |
 |------|------|
@@ -399,7 +399,7 @@ ADR に切り出す基準（1 つでも当てはまれば ADR を作る）:
 
 ## ルール
 
-- MUST: 対象リポジトリ・ドキュメント配置は **設定または自動検出** で決める（`../references/config.md`）
+- MUST: 対象リポジトリ・ドキュメント配置は **設定または自動検出** で決める（`references/config.md`）
 - MUST: 情報源は **コード差分と、それに紐づく Issue / PR**。この 3 つに根拠が無い記述をしない
 - MUST: 仕様行には Issue 番号を付け、システム仕様からどの Issue で入ったかを辿れるようにする
 - MUST: コードに書かれていない業務背景・判断理由を優先的に拾う。コードを読めば分かることの転記に時間を使わない

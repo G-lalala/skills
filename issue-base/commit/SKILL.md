@@ -8,13 +8,13 @@ description: Selects files modified in the current session, runs /security-revie
 そのセッション中に Claude が操作したファイルを対象に、セキュリティレビュー後に Conventional Commits 形式でコミットを作成するスキル。
 対話・記述の言語は設定の `language`（既定 `ja`）に従う。
 
-> **共通仕様**（スキルディレクトリの 1 つ上 `../references/` にある）
-> - [`extensions.md`](../references/extensions.md) — PJ ごとの拡張の読み込み（**設定の解決より前に必ず行う**）
-> - [`config.md`](../references/config.md) — 設定の読み込みと自動検出
-> - [`branch.md`](../references/branch.md) — ブランチ命名規則・マージ済み判定・作業ブランチの作成手順
-> - [`gh-conventions.md`](../references/gh-conventions.md) — `gh` 操作・承認フロー・共通エラー
+> **共通仕様**（このスキルの `references/` にある）
+> - [`extensions.md`](references/extensions.md) — PJ ごとの拡張の読み込み（**設定の解決より前に必ず行う**）
+> - [`config.md`](references/config.md) — 設定の読み込みと自動検出
+> - [`branch.md`](references/branch.md) — ブランチ命名規則・マージ済み判定・作業ブランチの作成手順
+> - [`gh-conventions.md`](references/gh-conventions.md) — `gh` 操作・承認フロー・共通エラー
 >
-> これらが読めない場合は、スキル群が分割インストールされている。ユーザーにその旨を伝えたうえで、
+> これらが読めない場合は、インストールが壊れている。ユーザーにその旨を伝えたうえで、
 > ベースブランチを `gh repo view --json defaultBranchRef` で検出し、その上でのコミットを止める最低限の手順で進める。
 >
 > 本文中の `<base>` はベースブランチを指す。手順 0 で解決する。
@@ -32,15 +32,15 @@ description: Selects files modified in the current session, runs /security-revie
 
 ### 0. PJ 拡張の読み込みと設定の解決
 
-`.claude/issue-base/extensions/common.md` と `.claude/issue-base/extensions/commit.md` があれば先に読み、`../references/extensions.md` の優先順位に従う。
+`.claude/issue-base/extensions/common.md` と `.claude/issue-base/extensions/commit.md` があれば先に読み、`references/extensions.md` の優先順位に従う。
 
-`../references/config.md` に従い、このスキルが使う項目を解決する。
+`references/config.md` に従い、このスキルが使う項目を解決する。
 
 | 項目 | 用途 | 未設定時 |
 |------|------|---------|
 | `base_branch` (`<base>`) | コミットを止める関門の基準・作業ブランチの起点 | リポジトリのデフォルトブランチ |
 | `merge_strategy` | マージ済み判定の説明に使う | `gh repo view` の `*MergeAllowed` から判定 |
-| `branch_types` | ブランチ名の `<type>` 候補 | `../references/branch.md` の既定値 |
+| `branch_types` | ブランチ名の `<type>` 候補 | `references/branch.md` の既定値 |
 | `docs_timing` / `docs_root` | コミット前にドキュメント反映を確認するか | `before_push`（コミット時は確認しない） |
 | `follow_ups` | 追従ルール | 何もしない |
 
@@ -74,13 +74,13 @@ description: Selects files modified in the current session, runs /security-revie
 #### (b) マージ済みのブランチにいるか
 
 `<base>` 以外にいる場合、そのブランチが既に `<base>` へマージ済みかを判定する。
-判定方法は `../references/branch.md`「マージ済み判定」に従う（`git branch --merged` は使わない）。
+判定方法は `references/branch.md`「マージ済み判定」に従う（`git branch --merged` は使わない）。
 
 マージ済みと判断したら、新しい作業ブランチの作成を提案する。
 
 #### 作業ブランチの作成
 
-(a) (b) いずれかに該当した場合、`../references/branch.md`「作業ブランチの作成手順」に従う。
+(a) (b) いずれかに該当した場合、`references/branch.md`「作業ブランチの作成手順」に従う。
 `AskUserQuestion` の選択肢のうち「このブランチのまま続行」は、このスキルでは
 **「このブランチのままコミット」** として提示する。
 
@@ -106,7 +106,7 @@ description: Selects files modified in the current session, runs /security-revie
 
 ### 3.6. 追従ルールの実行
 
-設定に `follow_ups` があるときだけ、`../references/follow-ups.md`「`/commit` での扱い」に従う。
+設定に `follow_ups` があるときだけ、`references/follow-ups.md`「`/commit` での扱い」に従う。
 
 ### 4. コミット計画の提案
 
@@ -278,13 +278,13 @@ description: Selects files modified in the current session, runs /security-revie
 ## 出力ルール
 
 - MUST: セッション中に操作したファイルのみを基本対象にする
-- MUST: ベースブランチは **設定または自動検出** で決める（`../references/config.md`）
+- MUST: ベースブランチは **設定または自動検出** で決める（`references/config.md`）
 - MUST: `<base>` 上で変更を検知したら、コミット前に作業ブランチの作成を確認する
 - MUST: `<base>` 以外でも、現在のブランチがマージ済みなら作業ブランチの作成を確認する
 - MUST: マージ済み判定は PR の状態か `git diff origin/<base> HEAD` で行う（`git branch --merged` は squash / rebase 運用で機能しない）
 - MUST: 新しく作るブランチの起点は `origin/<base>` にする（現在の HEAD を起点にしない）
-- MUST: ブランチ名は `../references/branch.md` の命名規則に従う（`/pr-create` `/task-plan` と共通）
-- MUST: `follow_ups` に当てはまる変更は、生成物まで同じコミットに含める（`../references/follow-ups.md`）
+- MUST: ブランチ名は `references/branch.md` の命名規則に従う（`/pr-create` `/task-plan` と共通）
+- MUST: `follow_ups` に当てはまる変更は、生成物まで同じコミットに含める（`references/follow-ups.md`）
 - MUST: コミット前に必ず `security-review` スキルを実行する（`Agent` ツール経由でサブエージェント内で実行する）
 - MUST: メインエージェントから `Skill({skill: "security-review"})` を直接呼ばない（メイン文脈が上書きされて commit フローに復帰できなくなるため）
 - MUST: `security-review` の結果（指摘内容・サマリ・ラベル）は日本語に翻訳してユーザーに表示する（ファイルパス・行番号・識別子・コード断片はそのまま残す）

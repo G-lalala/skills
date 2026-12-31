@@ -12,14 +12,14 @@ GitHub Issue の `# spec-analyze で記載` 配下の仕様を分析し、技術
 **このスキルは実装着手「前」に実行する。** 計画は机上ではなく、**現在のブランチの実コード** と **プロダクトドキュメント（索引 `<docs_index>` を入口）** を突き合わせた上で決める。
 また、`/spec-analyze` が残した「未決定事項」のうち技術検討で決着したものは、**チェックを入れて決定内容を反映する**（詳細は「未決定事項の棚卸し」）。
 
-> **共通仕様**（スキルディレクトリの 1 つ上 `../references/` にある）
-> - [`extensions.md`](../references/extensions.md) — PJ ごとの拡張の読み込み（**設定の解決より前に必ず行う**）
-> - [`config.md`](../references/config.md) — 設定の読み込みと自動検出
-> - [`gh-conventions.md`](../references/gh-conventions.md) — `gh` 操作・承認フロー・質問の作法・共通エラー
-> - [`issue-sections.md`](../references/issue-sections.md) — セクション契約・記載するセクション一覧
-> - [`branch.md`](../references/branch.md) — ブランチ命名規則・マージ済み判定
+> **共通仕様**（このスキルの `references/` にある）
+> - [`extensions.md`](references/extensions.md) — PJ ごとの拡張の読み込み（**設定の解決より前に必ず行う**）
+> - [`config.md`](references/config.md) — 設定の読み込みと自動検出
+> - [`gh-conventions.md`](references/gh-conventions.md) — `gh` 操作・承認フロー・質問の作法・共通エラー
+> - [`issue-sections.md`](references/issue-sections.md) — セクション契約・記載するセクション一覧
+> - [`branch.md`](references/branch.md) — ブランチ命名規則・マージ済み判定
 >
-> これらが読めない場合は、スキル群が分割インストールされている。ユーザーにその旨を伝えたうえで、
+> これらが読めない場合は、インストールが壊れている。ユーザーにその旨を伝えたうえで、
 > 「`# task-plan で記載` 配下のみを埋め、承認を得てから `gh issue edit` する」最低限の手順で進める。
 >
 > 本文中の `<base>` はベースブランチ、`<docs_index>` / `<docs_root>` はプロダクトドキュメントのパスを指す。
@@ -41,19 +41,19 @@ GitHub Issue の `# spec-analyze で記載` 配下の仕様を分析し、技術
 
 ### 0. PJ 拡張の読み込みと設定の解決
 
-`.claude/issue-base/extensions/common.md` と `.claude/issue-base/extensions/task-plan.md` があれば先に読み、`../references/extensions.md` の優先順位に従う。
+`.claude/issue-base/extensions/common.md` と `.claude/issue-base/extensions/task-plan.md` があれば先に読み、`references/extensions.md` の優先順位に従う。
 
-`../references/config.md` に従い、このスキルが使う項目を解決する。
+`references/config.md` に従い、このスキルが使う項目を解決する。
 
 | 項目 | 用途 | 未設定時 |
 |------|------|---------|
 | `repo` | 対象リポジトリ | `gh repo view --json nameWithOwner` で検出 |
 | `base_branch` (`<base>`) | 現ブランチの差分基準・作業ブランチの起点 | リポジトリのデフォルトブランチ |
 | `docs_index` / `docs_root` | プロダクトドキュメントの参照先 | `docs/products.md` の存在を確認。無ければ手順 3 をスキップする |
-| `branch_types` | ブランチ名の `<type>` 候補 | `../references/branch.md` の既定値 |
+| `branch_types` | ブランチ名の `<type>` 候補 | `references/branch.md` の既定値 |
 | `docs_timing` | 完了報告で案内する手順の順番 | `before_push` |
 | `follow_ups` | 追従先の更新をタスクに含める | 含めない |
-| `spec.risk_assessment` | 合意済みのリスク方針を計画に落とすか | `false`。`true` なら `../references/risk-assessment.md`「`/task-plan` での扱い」に従う |
+| `spec.risk_assessment` | 合意済みのリスク方針を計画に落とすか | `false`。`true` なら `references/risk-assessment.md`「`/task-plan` での扱い」に従う |
 
 ### 1. Issue の読み取り
 
@@ -88,7 +88,7 @@ git status --short                          # 未コミットの作業
 - MUST: 計画に登場するファイル・関数・テーブルは、実在するかを `Read` / `Grep` で確認してからタスクに書く（推測でパスを書かない）
 - MUST: 既に実装済みの内容がタスク候補に含まれていた場合は、タスクに起こさず「前提条件」に「実装済み」として記載する
 - SHOULD: 既存の構成・命名・依存関係のパターンを抽出し、それに沿った技術選択を推奨として提示する
-- MUST: 設定の `follow_ups` に当てはまる変更を計画する場合、追従先の更新をタスクに含める（`../references/follow-ups.md`）
+- MUST: 設定の `follow_ups` に当てはまる変更を計画する場合、追従先の更新をタスクに含める（`references/follow-ups.md`）
 - SHOULD: リポジトリの `CLAUDE.md` に「ある変更をしたら別ファイルも追従させる」類のルールがある場合、該当する変更が含まれていれば追従先ファイルの更新をタスクに含める
 
 ### 3. プロダクトドキュメントの調査
@@ -156,7 +156,7 @@ git status --short                          # 未コミットの作業
    ```
 3. 決定内容と理由を `# task-plan で記載` の「技術的決定事項」テーブルに記載する
 
-- MUST: **`# spec-analyze で記載` 配下で書き換えてよいのは「未決定事項」のチェックボックスと、その行への決定内容の追記だけ**（`../references/issue-sections.md`「セクション分担」の唯一の例外）。ユーザーストーリー / EARS 仕様 / 入出力 / 画面設計 / 制約事項 / 既存機能との連携 / 受入基準は書き換えない
+- MUST: **`# spec-analyze で記載` 配下で書き換えてよいのは「未決定事項」のチェックボックスと、その行への決定内容の追記だけ**（`references/issue-sections.md`「セクション分担」の唯一の例外）。ユーザーストーリー / EARS 仕様 / 入出力 / 画面設計 / 制約事項 / 既存機能との連携 / 受入基準は書き換えない
 - MUST: チェックを入れるのは、ユーザーが明示的に決定を回答した項目か、Issue / コード / プロダクトドキュメントに決定の根拠がある項目に限る
 - MUST: 手順 6 のプレビューでは、「未決定事項」の変更差分も **task-plan セクションと並べて** 提示し、承認を得る
 - MUST: 決定によって EARS 仕様や受入基準の書き換えが必要になった場合は、自分で書き換えず「`/spec-analyze` での仕様更新が必要」とユーザーに指摘する
@@ -227,7 +227,7 @@ gh issue edit <番号> --body-file <本文を書き出した一時ファイル>
   実装着手前に作業ブランチを切ってください:
     git switch -c feature/23-lead-bulk-import origin/<base>
   ```
-- MUST: ブランチ名は `../references/branch.md`「ブランチ命名規則」に従う（`/commit` `/pr-create` と共通）
+- MUST: ブランチ名は `references/branch.md`「ブランチ命名規則」に従う（`/commit` `/pr-create` と共通）
 - MUST: `git branch -a` で同じ Issue 番号のブランチが既にあれば、新規作成ではなくそのブランチへの切り替えを案内する
 - 既に作業ブランチ上にいる場合は、その旨だけ伝えて案内を省略する
 - NEVER: このスキルの中でブランチを作成しない（案内のみ。作成は実装者または `/commit` の担当）
@@ -236,7 +236,7 @@ gh issue edit <番号> --body-file <本文を書き出した一時ファイル>
 
 ## 質問のルール
 
-基本の作法は `../references/gh-conventions.md`「質問の作法」に従う。このスキル固有の追加は以下。
+基本の作法は `references/gh-conventions.md`「質問の作法」に従う。このスキル固有の追加は以下。
 
 - MUST: プロダクトドキュメントや既存コードの実装を参考に、一貫性のある技術選択を促す
 - MUST: 曖昧な回答があれば具体例やトレードオフを提示して再確認
@@ -287,14 +287,14 @@ gh issue edit <番号> --body-file <本文を書き出した一時ファイル>
 
 ## 記載するセクション
 
-`../references/issue-sections.md`「`# task-plan で記載` 配下」の表に従う。
+`references/issue-sections.md`「`# task-plan で記載` 配下」の表に従う。
 
 - MUST: テンプレートのセクション見出しと順序を維持する
 - MUST: 該当なしのセクションは削除せず、「該当なし」と明記する
 
 ## エラー対応
 
-共通のエラー対応は `../references/gh-conventions.md` を参照する。このスキル固有のものは以下。
+共通のエラー対応は `references/gh-conventions.md` を参照する。このスキル固有のものは以下。
 
 | 事象 | 対処 |
 |------|------|
@@ -312,7 +312,7 @@ gh issue edit <番号> --body-file <本文を書き出した一時ファイル>
 
 ## ルール
 
-- MUST: 対象リポジトリ・ベースブランチ・ドキュメント配置は **設定または自動検出** で決める（`../references/config.md`）
+- MUST: 対象リポジトリ・ベースブランチ・ドキュメント配置は **設定または自動検出** で決める（`references/config.md`）
 - MUST: 実装計画の正はローカルファイルではなく **Issue 本文**
 - MUST: 実装着手「前」に実行する。実装済みコードの後追い説明を計画として書かない
 - MUST: 計画を立てる前に、**現在のブランチのコード** と **プロダクトドキュメント** を必ず調査する
