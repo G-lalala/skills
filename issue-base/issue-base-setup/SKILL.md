@@ -42,6 +42,7 @@ description: Guides the first-time setup of the issue-base skills in a repositor
 | `gh` が使える | `gh auth status` | `gh auth login` を案内する |
 | リポジトリを読める | `gh repo view --json nameWithOwner,defaultBranchRef,viewerPermission` | アカウントと権限の確認を案内する |
 | スキルが揃っている | `.claude/skills/` に `issue-create` `spec-analyze` `task-plan` `commit` `products-doc-manage` `pr-create` があり、それぞれに `references/` がある | README の導入コマンドを案内する |
+| 以前の配置が残っていない | `.claude/skills/references/`・`.claude/skills/assets/`（今は各スキルの中に入る） | PJ 固有の内容が無いか確かめ、承認を得て消す |
 | 作業ツリーに無関係な変更が無い | `git status --short` | 一覧を示し、このまま進めてよいか確認する |
 
 - MUST: 満たさない項目があれば、ユーザーが実行するコマンドを示して待つ。ログインや権限の付与を代わりに行わない
