@@ -137,6 +137,7 @@ gh pr list --search "<コミットSHA>" --state all --json number,title,url
 - `<docs_index>` の「ドメイン一覧」の **対象パス** 列と変更ファイルを突き合わせ、更新すべきドメインを決める
 - 既存ドメインに当てはまらない場合は、新規ドメインの追加をユーザーに提案してから作成する
 - 設定に `diagrams.architecture` がある場合は、`references/architecture-diagram.md` に従って図を作り直すか判定する
+- 設定に `testing.doc` があり、テストの境界・コマンド・確認範囲が変わった場合は、そのドキュメントも更新する
 - 業務背景・判断理由のうち、**後から「なぜ」を問われる類のもの** は ADR に切り出す
 
 ADR に切り出す基準（1 つでも当てはまれば ADR を作る）:

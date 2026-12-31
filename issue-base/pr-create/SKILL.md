@@ -12,6 +12,7 @@ push 前に **base がどれだけ進んだか** と **コンフリクトの有�
 > **共通仕様**（このスキルの `references/` にある）
 > - [`extensions.md`](references/extensions.md) — PJ ごとの拡張の読み込み（**設定の解決より前に必ず行う**）
 > - [`config.md`](references/config.md) — 設定の読み込みと自動検出
+> - [`testing.md`](references/testing.md) — 標準のテストルール（設定に `testing` があるときだけ）
 > - [`branch.md`](references/branch.md) — ブランチ命名規則・マージ済み判定・リカバリ手順
 > - [`gh-conventions.md`](references/gh-conventions.md) — `gh` 操作・承認フロー・共通エラー
 >
@@ -43,6 +44,7 @@ push 前に **base がどれだけ進んだか** と **コンフリクトの有�
 | `merge_strategy` | 完了報告で案内するマージコマンド | `gh repo view` の `*MergeAllowed` から判定 |
 | `verify.lint` / `.test` / `.build` | push 前の検証 | `package.json` / `Makefile` 等から検出し、実行前に確認を取る |
 | `verify.integration` / `.e2e` / その他の任意の名前 | push 前の検証 | 自動検出しない。未設定なら実行しない |
+| `testing` | push 前のテストルールの確認 | 確認しない |
 | `follow_ups` | PR 本文に転記するチェックリスト | 転記しない |
 | `docs_index` | ドキュメント更新の要否確認 | `docs/products.md` の存在を確認。無ければ確認をスキップ |
 
@@ -92,7 +94,7 @@ GitHub の PR も同じ判定をしており、base が進んだだけでは `me
 
 ## 実行フロー
 
-**事前チェック → base 差分の判定 → 取り込み（必要な場合）→ push 前の検証 → push → PR 作成 → 報告** の順で動く。
+**事前チェック → base 差分の判定 → 取り込み（必要な場合）→ push 前の検証 → テストルールの確認 → push → PR 作成 → 報告** の順で動く。
 **ユーザーの承認なしに `git push` と `gh pr create` を実行しない。**
 
 ### 1. 事前チェック
@@ -207,6 +209,11 @@ git merge --no-commit --no-ff origin/<base>; git merge --abort
 - MUST: 落ちた場合は原因を切り分けて報告する（自分の変更由来か、`<base>` 取り込み由来か）
 - MUST: 検証コマンドが特定できない場合は「検証をスキップした」と明示して報告する。存在しないコマンドを推測で実行しない
 
+### 3.5. テストルールの確認
+
+設定に `testing` があるときだけ、`references/testing.md`「`/pr-create` での扱い」に従って差分を確かめる。
+`must` の違反があれば push しない。
+
 ### 4. push
 
 ```bash
@@ -245,6 +252,7 @@ Closes #<番号>
 ## 動作確認
 
 - [ ] `<verify の各コマンド>` パス（1 項目 1 行。条件で対象外なら「対象外（理由）」と書く）
+- [ ] テストルール: 必須をすべて満たす（`testing` があるときだけ。満たしていない推奨と、引き下げているルールを書く）
 - [ ] <Issue の task-plan「手動確認手順」に沿った確認結果>
 
 ## レビュー観点
@@ -347,6 +355,7 @@ gh pr create \
 - MUST: push 前に `git fetch origin <base>` して base 差分を判定する
 - MUST: コンフリクトがある場合のみ取り込みを必須とし、無い場合は取り込みの要否をユーザーに選ばせる
 - MUST: 設定された検証（`verify`）を実行し、すべて通ってから push する
+- MUST: 設定に `testing` があれば、`must` のルールを満たしてから push する（`references/testing.md`）
 - MUST: base の取り込みは `git merge` で行う
 - MUST: PR 本文は一時ファイルに書き出して `--body-file` で渡す
 - MUST: PR タイトルは Conventional Commits 形式・70 文字以内

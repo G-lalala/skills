@@ -51,6 +51,7 @@ GitHub Issue の `# spec-analyze で記載` 配下の仕様を分析し、技術
 | `base_branch` (`<base>`) | 現ブランチの差分基準・作業ブランチの起点 | リポジトリのデフォルトブランチ |
 | `docs_index` / `docs_root` | プロダクトドキュメントの参照先 | `docs/products.md` の存在を確認。無ければ手順 3 をスキップする |
 | `branch_types` | ブランチ名の `<type>` 候補 | `references/branch.md` の既定値 |
+| `testing` | テストの方針を標準のルールに沿って決める | ルールを適用しない |
 | `docs_timing` | 完了報告で案内する手順の順番 | `before_push` |
 | `follow_ups` | 追従先の更新をタスクに含める | 含めない |
 | `spec.risk_assessment` | 合意済みのリスク方針を計画に落とすか | `false`。`true` なら `references/risk-assessment.md`「`/task-plan` での扱い」に従う |
@@ -273,9 +274,8 @@ gh issue edit <番号> --body-file <本文を書き出した一時ファイル>
 
 ### テスト戦略
 
-- ユニットテストの範囲
-- 統合テストの必要性
-- E2E テストの対象
+- 変更する部分ごとに、ユニット・インテグレーション・E2E のどの層で何を確かめるか（下の層で確かめられることは下の層で）
+- 設定に `testing` がある場合は、`references/testing.md`「`/task-plan` での扱い」に従う
 
 ### 手動確認
 

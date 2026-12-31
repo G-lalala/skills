@@ -14,7 +14,7 @@ npm への公開はしない。
 
 ```bash
 # issue-base
-npx skills add G-lalala/skills -a claude-code --skill commit issue-create pr-create products-doc-manage spec-analyze task-plan
+npx skills add G-lalala/skills -a claude-code --skill base-setup commit issue-create pr-create products-doc-manage spec-analyze task-plan
 
 # estimate-phase
 npx skills add G-lalala/skills -a claude-code --skill commit-docs create-customer-dir mockup-builder spec-analyzer
@@ -23,11 +23,8 @@ npx skills add G-lalala/skills -a claude-code --skill commit-docs create-custome
 `.claude/skills/` にスキル、ルートに `skills-lock.json` ができる。**どちらもコミットする**
 （クラウドのセッションなど、入れ直さない環境でもスキルが使えるようにするため）。
 
-設定は無くても動く。先に書いておく場合は、雛形を写して編集する。
-
-```bash
-cp .claude/skills/commit/assets/issue-base.yml .claude/issue-base.yml
-```
+続けて Claude Code で `/base-setup` を実行する。リポジトリを調べ、足りないことだけを質問しながら設定を書き、
+テストなどの検証コマンドと GitHub の操作が動くことまで確かめる。後から `/base-setup --check` で確認だけもできる。
 
 ## 更新
 
@@ -52,10 +49,18 @@ git diff .claude/skills   # 変わった内容を確認してコミットする
 
 拡張ファイルの書き方と例は [extensions.md](issue-base/references/extensions.md)。スキルの実行時に読まれるので、書いたらすぐ効く。
 
+## テストの標準ルール
+
+どの PJ でも品質を保てるように、[標準のテストルール](issue-base/references/testing.md) を用意している。`/base-setup` で PJ に入れる。
+
+- ルールには必須（`must`）・推奨（`should`）・使わない（`off`）のレベルがある。必須を満たさない変更は `/pr-create` が push しない
+- PJ ごとに `.claude/issue-base.yml` の `testing` でレベルとカバレッジの下限を変えられる。**必須を下げるには理由と期限が要る**
+- PJ に固有の書き方は、その PJ のテストのドキュメントに書く
+
 ## 既に同じスキルを入れている PJ の移行
 
-1. 今のスキルに直接書かれている PJ 固有の内容を、上の表の場所へ移す
-2. 「導入」のコマンドを実行する。同じ名前のスキルは置き換わる
+1. 今のスキルをコミットしてから、「導入」のコマンドを実行する。同じ名前のスキルは置き換わる
+2. `/base-setup` を実行する。以前のスキルに直接書かれていた PJ 固有の内容も、設定か拡張へ移す候補として出る
 3. `.claude/skills/references/` と `.claude/skills/assets/` があれば消す（各スキルの中に入るようになった）
 4. `git diff .claude` で、消えて困る内容が無いか確かめる
 

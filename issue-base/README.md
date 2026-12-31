@@ -14,6 +14,7 @@ GitHub Issue を中心に開発を回すためのスキル群。
 
 ```
 issue-base/
+  base-setup/SKILL.md    # 初期設定を質問しながら埋め、動作を確かめる
   issue-create/SKILL.md        # 機能内容から Issue を起票する
   spec-analyze/SKILL.md        # Issue に仕様（EARS）を書く
   task-plan/SKILL.md           # Issue に実装計画を書く
@@ -25,6 +26,7 @@ issue-base/
     config.md                  #   設定の読み込みと自動検出
     extensions.md              #   PJ ごとの拡張の読み込みと優先順位
     follow-ups.md              #   追従ルール（あるファイルを変えたら別のファイルも変える）
+    testing.md                 #   標準のテストルール（必須・推奨のレベル）
     risk-assessment.md         #   仕様確定前のリスク評価（設定で有効にする）
     architecture-diagram.md    #   アーキテクチャ図の維持（設定で有効にする）
     branch.md                  #   ブランチ命名規則・マージ済み判定・リカバリ
@@ -56,6 +58,8 @@ Issue 本文のセクション分担は `references/issue-sections.md` を参照
 
 ## 初回の実行
 
+`/base-setup` を実行すると、質問に答えながら設定を埋め、検証コマンドや GitHub の操作が動くことまで確かめられる。
+
 設定が無くても自動検出で動く。検出できない項目（Projects の番号など）だけ聞かれ、
 実行の最後に `.claude/issue-base.yml` への保存を提案される。
 
@@ -78,6 +82,7 @@ Issue テンプレートが無いリポジトリでは、`/issue-create` の初�
 | `branch_types` | `feature` / `fix` / `docs` / `refactor` / `chore` / `test` / `ci` |
 | `docs_timing` | `before_push`。`before_commit` も選べる |
 | `verify.*` | `lint` / `test` / `build` は `package.json` / `Makefile` 等から検出（実行前に確認）。それ以外は書いたときだけ実行 |
+| `testing` | 無し（ルールを適用しない）。`/base-setup` が標準のルールで書く |
 | `follow_ups` | 無し |
 | `spec.risk_assessment` | `false` |
 | `diagrams.architecture` | 無し |
