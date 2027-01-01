@@ -177,7 +177,7 @@ description: Guides the first-time setup of the issue-base skills in a repositor
 | `coverage`・`unit-without-env`・`isolated-db`・`integration-for-db` | ユニットとインテグレーションを分けたテストの設定と、カバレッジの下限 | [`vitest.config.mts`](templates/vitest.config.mts) |
 | `e2e-main-flows`・`no-hidden-failures`・`mobile-viewport` | E2E の設定 | [`playwright.config.ts`](templates/playwright.config.ts) |
 | `ci-gate`・`unit-without-env` | CI。test ジョブには環境変数を渡さない | [`ci.yml`](templates/ci.yml) |
-| `boundary-mocks`・`coverage-map` | テストのドキュメント。境界の一覧を実際のコードから埋める | [`testing.md`](templates/testing.md) |
+| `boundary-mocks`・`coverage-map`・`spec-expectations`・`no-test-gaming` | テストのドキュメント。境界の一覧を実際のコードから埋め、「AI がテストを書くとき」を載せる | [`testing.md`](templates/testing.md) |
 
 - MUST: 既にある設定は置き換えず、足りない部分だけを足す。パス・パッケージ管理の道具・Node.js の版・ベースブランチは PJ に合わせる
 - MUST: `verify` と CI が実行するテストのコマンドで、カバレッジの下限が判定されるようにする（下限を設定に書いただけでは、判定されない道具がある）
@@ -186,7 +186,8 @@ description: Guides the first-time setup of the issue-base skills in a repositor
 - MUST: 入れた層ごとに、**実際のコードを確かめるテストを 1 件** 書く。`references/testing.md`「良いテストの基準」を満たし、必ず成功するだけのテストにしない
 - MUST: 境界の一覧にするのは、外部とつながる場所だけ。今のテストが自前のモジュールを偽物にしていても、それを境界に数えない。既存の違反は件数を示し、直す作業を Issue にすることを提案する
 - MUST: `ci-gate` のために CI の結果をマージの必須チェックにするには、リポジトリの管理者の設定が要る。設定する場所（Settings → Rules）と、対象のジョブ名を案内する。ユーザーの承認なしに変えない
-- テストのドキュメントの置き場所は `<docs_root>/testing.md` を既定とし、`testing.doc` に書く。`CLAUDE.md` から読み込む 1 行を足すことを提案する
+- テストのドキュメントの置き場所は `<docs_root>/testing.md` を既定とし、`testing.doc` に書く。`CLAUDE.md` から読み込む 1 行を足すことを提案する。スキルを使わずに実装するときにも、「AI がテストを書くとき」が読まれるようにするため
+- 既にテストのドキュメントがあり、「AI がテストを書くとき」に当たる内容が無ければ、雛形のその節だけを足すことを提案する
 
 ### 5. 動作テスト
 
