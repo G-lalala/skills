@@ -55,6 +55,7 @@ description: Creates a GitHub issue in the current repository from a feature des
   - この機能で解決したい課題（なぜ必要か）
   - 誰が使う機能か
   - やること / やらないこと（スコープの線引き）
+- 不具合の場合は、代わりに症状・本来の動作・起きる操作と環境を聞き、`## 背景・課題` に書く。原因の推測は書かない
 - MUST: 質問は 1 つずつ。一度に複数聞かない
 - NEVER: 仕様の詳細（EARS、入出力、画面設計、AC など）をここで詰めない。それは `/spec-analyze` の役割
 
@@ -133,7 +134,7 @@ gh project item-list <project.number> --owner <project.owner> --format json
 ```
 
 - 設定ファイルに未記載の項目を今回検出・確認した場合は、`.claude/issue-base.yml` への保存を提案する（`references/config.md`「設定ファイルの生成提案」）
-- 次のアクションとして `/spec-analyze` で仕様を詰める流れを案内する
+- 次のアクションとして `/spec-analyze` で仕様を詰める流れを案内する。`[不具合]` の場合は、代わりに `/bug-fix` で再現と原因の特定から始める流れを案内する
 
 ---
 

@@ -18,6 +18,7 @@ issue-base/
   issue-create/SKILL.md        # 機能内容から Issue を起票する
   spec-analyze/SKILL.md        # Issue に仕様（EARS）を書く
   task-plan/SKILL.md           # Issue に実装計画を書く
+  bug-fix/SKILL.md             # 不具合を再現し、原因を確かめてから直す
   commit/SKILL.md              # セキュリティレビュー後に Conventional Commits でコミット
   products-doc-manage/SKILL.md # Issue / PR からプロダクトドキュメントへ反映
   pr-create/SKILL.md           # push して PR を作成
@@ -50,6 +51,15 @@ issue-base/
 /commit             → セキュリティレビュー → コミット
 /products-doc-manage → Issue / PR からドキュメントへ反映（push 前）
 /pr-create          → 検証 → push → PR 作成
+```
+
+不具合（`[不具合]` の Issue）は、仕様と計画の代わりに `/bug-fix` を使う。
+
+```
+/issue-create   → Issue 起票（症状・本来の動作）
+/bug-fix        → 再現 → 原因の特定 → 失敗するテスト → 修正 → 確認。結果を Issue に追記
+   ↓ 仕様の判断や設計の変更が要ると分かったときだけ /spec-analyze → /task-plan へ
+/commit → /products-doc-manage → /pr-create
 ```
 
 `docs_timing: before_commit` にすると `/products-doc-manage` → `/commit` の順になり、実装とドキュメントが同じコミットに入る。

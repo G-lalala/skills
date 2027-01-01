@@ -1,6 +1,6 @@
 # ブランチ運用（issue-base 共通）
 
-`commit` / `pr-create` / `task-plan` が共有するブランチの命名規則と、マージ済み判定の手順。
+`bug-fix` / `commit` / `pr-create` / `task-plan` が共有するブランチの命名規則と、マージ済み判定の手順。
 **このファイルが唯一の正**。各スキルはここを参照し、内容を複写しない。
 
 `<base>` は `references/config.md` で解決した `base_branch`（既定はリポジトリのデフォルトブランチ）を指す。

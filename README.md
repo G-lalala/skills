@@ -5,7 +5,7 @@ npm への公開はしない。
 
 | スキル群 | 内容 |
 |---------|------|
-| [`issue-base`](issue-base/README.md) | GitHub Issue を中心に、起票 → 仕様 → 計画 → コミット → ドキュメント → PR を回す |
+| [`issue-base`](issue-base/README.md) | GitHub Issue を中心に、起票 → 仕様 → 計画 → コミット → ドキュメント → PR を回す。不具合は再現と原因の特定から直す |
 | `estimate-phase` | 提案・見積もり段階の要件整理とモックアップ |
 
 ## 導入
@@ -14,7 +14,7 @@ npm への公開はしない。
 
 ```bash
 # issue-base
-npx skills add G-lalala/skills -a claude-code --skill base-setup commit issue-create pr-create products-doc-manage spec-analyze task-plan
+npx skills add G-lalala/skills -a claude-code --skill base-setup bug-fix commit issue-create pr-create products-doc-manage spec-analyze task-plan
 
 # estimate-phase
 npx skills add G-lalala/skills -a claude-code --skill commit-docs create-customer-dir mockup-builder spec-analyzer

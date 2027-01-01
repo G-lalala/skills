@@ -53,6 +53,7 @@ gh issue view <番号> --json number,title,body,labels,url
 
 - MUST: 本文全体を取得し、`## 概要` / `## 背景・課題` / `## スコープ` から機能の意図を把握する
 - MUST: `# spec-analyze で記載` 配下が既に埋まっているかを確認し、埋まっていれば **アップデート**、プレースホルダのままなら **新規作成** として扱う
+- MUST: `[不具合]` の Issue に `# bug-fix で記載` が無ければ、先に `/bug-fix` で再現と原因の特定を行うことを提案する。あれば、その再現と原因を仕様の前提として使う
 - SHOULD: `<docs_index>`（索引）から対象ドメインを特定し、`<docs_root>/domains/<domain>.md` の「業務背景」「仕様 (EARS)」を読んで既存仕様との整合性を確認する
 - SHOULD: 業務用語が出てくる場合は `<docs_root>/glossary.md` を参照し、既存の用語・表記に揃える
 - SHOULD: 対象ドメインに関連する ADR (`<docs_root>/decisions/`) があれば読み、既に却下されている仕様案を再提案しない

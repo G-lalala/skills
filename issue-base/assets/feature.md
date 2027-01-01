@@ -8,6 +8,7 @@ labels: enhancement
 <!--
 セクションごとに記載者が決まっています。担当外のセクションは触らないでください。
   ## 概要 / ## 背景・課題 / ## スコープ  → /issue-create
+  # bug-fix で記載 配下                   → /bug-fix（不具合のときだけ追加される）
   # spec-analyze で記載 配下              → /spec-analyze
   # task-plan で記載 配下                 → /task-plan
 -->
