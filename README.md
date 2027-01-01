@@ -54,6 +54,7 @@ git diff .claude/skills   # 変わった内容を確認してコミットする
 どの PJ でも品質を保てるように、[標準のテストルール](issue-base/references/testing.md) を用意している。`/base-setup` で PJ に入れる。
 
 - ルールには必須（`must`）・推奨（`should`）・使わない（`off`）のレベルがある。必須を満たさない変更は `/pr-create` が push しない
+- テストの数やカバレッジだけでなく、**動作を壊したら落ち、内部だけを変えても落ちない** ことも必須にしている（[基準と悪い例](issue-base/references/testing.md#良いテストの基準)）
 - PJ ごとに `.claude/issue-base.yml` の `testing` でレベルとカバレッジの下限を変えられる。**必須を下げるには理由と期限が要る**
 - PJ に固有の書き方は、その PJ のテストのドキュメントに書く
 
