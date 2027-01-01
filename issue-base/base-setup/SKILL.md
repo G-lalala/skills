@@ -64,6 +64,7 @@ description: Guides the first-time setup of the issue-base skills in a repositor
 | テストの設定・CI・既存のテストのモックの対象・テストのドキュメント | 標準のテストルールをどこまで満たしているか |
 | 起動の手順、開発用のユーザーと初期データ、E2E の部品、録画の手順やスクリプト、`.gitignore`、`ffmpeg` の有無 | 動作確認の 5 段階（`references/app-check.md`「確認の流れ」）のうち、既にあるものと足りないもの |
 | `git log --oneline -20`・`git branch -r` | コミットの言語、ブランチの命名 |
+| `.githooks/`・`.husky/`・`lefthook.yml`・`.pre-commit-config.yaml`、`git rev-parse --git-path hooks`、`.claude/settings.json` の `hooks` | git フックの有無と中身、有効にしている方法、使う道具 |
 | `docs/` | プロダクトドキュメントの有無と置き場所 |
 | `git diff HEAD -- .claude/skills` と、`git log --oneline -5 -- .claude/skills` の直前の版 | **スキルに直接書かれていた PJ 固有の内容**。入れ替えで消えるので、設定か拡張へ移す候補にする |
 
@@ -139,6 +140,7 @@ description: Guides the first-time setup of the issue-base skills in a repositor
 
 #### 7/7 進め方の好み
 
+- コミットと PR をスキルで行う決まりを `CLAUDE.md` に足すか（下の「スキルを必ず使う決まり」。既に同じ内容があれば聞かない）
 - 仕様を書く前のリスク評価（`spec.risk_assessment`）を行うか
 - アーキテクチャ図を自動で維持するか（図の情報源になるファイルがある場合だけ聞く）
 - ツールの使い方や PJ の決まりで、Claude に毎回守ってほしいことがあるか（`extensions/common.md` に書く）
@@ -157,6 +159,7 @@ description: Guides the first-time setup of the issue-base skills in a repositor
 | テストの仕組み | 手順 3 で「今、整える」を選んだもの。下の「テストの仕組みを入れる」に従う |
 | 動作確認のドキュメント | `app_check` を使うときだけ。[`templates/app-check.md`](templates/app-check.md) を土台に、置き場所は `<docs_root>/app-check.md`（`docs_root` を使わない PJ では `.claude/issue-base/app-check.md`）を既定とする。今ある手順はリンクにする。「見せ方の一覧」には、よく使う画面を 3 つまで、実際のコードから行き方と結果を調べて書く |
 | `.gitignore` | `video.commit` が `false` で、`video.dir` がまだ対象外になっていないときだけ 1 行足す |
+| `CLAUDE.md` | 手順 3 で足すと答えたときだけ、「スキルを必ず使う決まり」を末尾に足す。無ければ作る |
 | `.github/ISSUE_TEMPLATE/feature.md` | 使えるテンプレートが無いときだけ `assets/feature.md` を置く |
 
 - MUST: 既存の `.claude/issue-base.yml` は、足りないキーの追記と、手順 3 でユーザーが変えると答えた値の変更だけを行い、コメントを残す
@@ -166,6 +169,22 @@ description: Guides the first-time setup of the issue-base skills in a repositor
 - NEVER: `.claude/skills/` の中を書き換える
 - MUST: テストと動作確認のドキュメントは、**無いときに作る** のと、取り決めを変えたときにかかわる箇所を直すのだけを行う。コードの変化で古くなった記述は `/products-doc-manage testing`・`/products-doc-manage app_check` を案内する
 - プロダクトドキュメントの雛形は、このスキルでは作らない。手順 6 で `/products-doc-manage --init` を案内する
+
+#### スキルを必ず使う決まり
+
+スキルは呼ばれなければ働かず、レビューや検証が抜けても何も失敗しない。会話の最初から読まれる `CLAUDE.md` に書いておく。
+
+```markdown
+## コミットと PR
+
+- コミットは必ず `/commit`、push と PR の作成は必ず `/pr-create` で行う。PR を作った後の push も同じ。クラウドやプロジェクトのスレッドでも省かない
+- その場で承認を取れないときは、承認の取り方だけを変える（`.claude/skills/commit/references/gh-conventions.md`「その場で承認を取れない環境」）
+- `--no-verify`、フックの無効化、GitHub の API でのコミットで、確認を避けない
+- 最初のコミットの前に git フックが有効か確かめる。無効なら `<有効にするコマンド>` を実行する
+```
+
+- 最後の行は、git フックがある PJ だけに入れ、コマンドを実際のものにする
+- MUST: 既にある記述は変えず、足りない行だけを足す
 
 #### テストの仕組みを入れる
 
@@ -189,7 +208,7 @@ description: Guides the first-time setup of the issue-base skills in a repositor
 
 ### 5. 動作テスト
 
-設定が実際に使えることを確かめる。結果は **成功 / 失敗 / 未実施（理由）** で記録する。
+設定が実際に使えることを確かめる。結果は **成功 / 失敗 / 未実施（理由）** で記録する（13 は「警告」、14 は「未設定」も使う）。
 
 | # | 確認すること | 方法 |
 |---|-------------|------|
@@ -205,6 +224,8 @@ description: Guides the first-time setup of the issue-base skills in a repositor
 | 10 | 追従ルールのコマンドが動く | `follow_ups` の `run` を実行し、`outputs` に意図しない差分が出ないか見る |
 | 11 | 動作確認の取り決めが設定どおりか | `app_check` があるときだけ。`doc` が実在し、5 段階が `<...>` のまま残っていないか。下げられないルールの引き下げと、`reason` / `until` の無い引き下げが無いか |
 | 12 | 動作確認と録画ができる | `app_check` があるときだけ。`/app-check` の手順（手順 1 の承認は下の一覧で得る）で、`doc` のとおりに起動し、「見せ方の一覧」の行き方をたどる。データを変えない操作（画面を開いて移動するなど）を 10 秒ほど録る。`video: false` なら画面の画像を残す。映っている内容を確かめ、片付けた後も証拠が残り、`git status` に出ないこと（`commit: true` の場合を除く）を見る |
+| 13 | git フックが有効か | git フックがある PJ だけ。下の「git フックの確認」に従う |
+| 14 | スキルを使う決まりが読まれるか | `CLAUDE.md`（読み込んでいるファイルを含む）に、コミットと PR をスキルで行う決まりがあるか。無ければ「未設定」とし、`/base-setup` で足せることを伝える |
 
 - MUST: 7・9・10・12 は、実行するコマンドの一覧を示して承認を得てから実行する。データを作り直すもの、時間のかかるものは、その旨を添える
 - MUST: 12 で使う録画のスクリプトは、PJ に既にあるものか、スクラッチパッドに置いた一時的なものを使う。撮った動画はユーザーに見せ、見やすさを確かめてもらう
@@ -216,6 +237,21 @@ description: Guides the first-time setup of the issue-base skills in a repositor
 - MUST: テストで生まれた差分は元に戻してよいか確認する。書き込み前からあった変更には触れない
 - NEVER: テストを通すために、検証コマンドを弱めたり、失敗する項目を黙って外したりする
 - NEVER: 確認のために Issue や PR を実際に作る（ユーザーが頼んだ場合を除く）
+
+#### git フックの確認
+
+1. `git rev-parse --git-path hooks` の場所に、PJ が用意したフック（`pre-commit`・`pre-push` など）があり、実行できるか（`test -x`）を見る。husky や lefthook などを使う PJ では、その道具が作る入口があるかを見る
+2. フックが呼ぶコマンドが、この環境にあるかを見る（`command -v` など）。フックが自分で道具を入れる場合は、そのことを書く
+3. 有効にしている方法を調べる。**Claude Code のフック（`.claude/settings.json` の `SessionStart` など）だけに頼っている場合は「警告」** とする。クラウドのセッションには、リポジトリの Claude Code のフックが動かないものがある（プロジェクトのスレッド、複数のリポジトリを開いたセッション。[公式の説明](https://code.claude.com/docs/en/settings#settings-in-cloud-sessions)）
+
+無効か警告のときは、次を案内する。
+
+- この clone で有効にするコマンド（PJ にあるもの。無ければ `git config core.hooksPath <フックの場所>`）
+- クラウドの環境を使う PJ では、環境のセットアップスクリプトにも有効にする処理と道具の導入を足すこと。`core.hooksPath` なら `git config --system core.hooksPath <フックの場所>` でよい。ただし、その環境で開くすべてのリポジトリで、同じ場所にあるフックが動くようになる。信頼できないリポジトリも開く環境では使わず、clone ごとに有効にする
+- 上の「スキルを必ず使う決まり」の最後の行
+
+- MUST: `--check` では状態を示すだけで、`git config` を変えない
+- NEVER: husky や lefthook などが管理している `core.hooksPath` を上書きする
 
 ### 6. 報告
 
@@ -230,9 +266,9 @@ description: Guides the first-time setup of the issue-base skills in a repositor
 後で決める項目: <あれば>
 ```
 
-- MUST: 失敗・未実施が 1 つでもあれば「一部未完了」とし、完了させるために必要な操作を書く
+- MUST: 失敗・未実施・警告・未設定が 1 つでもあれば「一部未完了」とし、完了させるために必要な操作を書く
 - 次の順で案内する
-  1. `/commit` で設定をコミットする（`.claude/` と `skills-lock.json`。置いた場合は Issue テンプレートも）
+  1. `/commit` で設定をコミットする（`.claude/` と `skills-lock.json`。変えた場合は `CLAUDE.md`、置いた場合は Issue テンプレートも）
   2. プロダクトドキュメントを使うが、まだ無い場合は `/products-doc-manage --init`
   3. 最初の機能を `/issue-create` で起票する
 - 設定を後から変えるときは、`/base-setup <項目>` か、ファイルの直接編集でよいことを伝える

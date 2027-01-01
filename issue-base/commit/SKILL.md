@@ -13,6 +13,7 @@ description: Selects files modified in the current session, runs /security-revie
 > - [`config.md`](references/config.md) — 設定の読み込みと自動検出
 > - [`docs-targets.md`](references/docs-targets.md) — 更新するドキュメントの一覧（`docs_timing: before_commit` のときだけ）
 > - [`branch.md`](references/branch.md) — ブランチ命名規則・マージ済み判定・作業ブランチの作成手順
+> - [`security-review.md`](references/security-review.md) — セキュリティレビューの行い方
 > - [`gh-conventions.md`](references/gh-conventions.md) — `gh` 操作・承認フロー・共通エラー
 >
 > これらが読めない場合は、インストールが壊れている。ユーザーにその旨を伝えたうえで、
@@ -139,49 +140,26 @@ description: Selects files modified in the current session, runs /security-revie
 
 ### 5. セキュリティレビューの実行
 
-メインエージェントの文脈を温存するため、`Skill` ツールを直接使わず **`Agent` ツールでサブエージェントを起動**してその中で `security-review` を実行させる。
-
-手順:
-
 1. 対象ファイルをステージングする（複数コミット計画でも、レビューはまとめて1回行うため全対象を一旦ステージ）
    - `git add <対象ファイルのみ>` で実行（`git add .` や `-A` は使わない）
-2. `Agent` ツールでサブエージェントを起動し、その中で `/security-review` を実行させる
-   - `subagent_type: "general-purpose"`
-   - `description`: `"Run security-review on staged files"` 程度の短い説明
-   - `prompt`: 以下の要件をサブエージェントに伝える
-     - `Skill` ツールで `security-review` スキルを実行すること
-     - 対象は **現在ステージされている差分のみ** であること
-     - 結果はそのスキルが返すマークダウンレポート全文を**改変・要約せずそのまま返す**こと
-     - **ファイルを編集・作成・削除しない**こと（読み取り専用で動作する）
-     - **git の状態を変更しない**こと（`git add` / `git commit` / `git restore` 等を実行しない）
-3. サブエージェントの戻り値（マークダウンレポート）を取得する
-
-なぜ `Skill` 直呼びを避けるか:
-- `Skill({skill: "security-review"})` を直接呼ぶとメインエージェントの指示文脈が security-review のプロンプトで上書きされ、レポート出力後に commit フローへ自然に復帰できない
-- `Agent` 経由ならレポートが単なる tool result として返り、メイン側は commit スキルの後半（Step 6〜8）に継続できる
-
-レビュー結果は英語で返ってくる前提なので、ユーザーに表示する前に**必ず日本語に翻訳する**。
+2. `references/security-review.md` の手順で、**ステージした差分** をレビューする
 
 ### 6. レビュー結果による分岐
 
 #### 問題ありの場合
 
-- レビューで指摘された脆弱性・セキュリティ問題を**日本語に翻訳して全文ユーザーに表示**する
-  - 翻訳時のルール:
-    - 見出し（例: `# Vuln 1: XSS: foo.py:42`）→ 日本語タイトルに置き換える（例: `# 脆弱性 1: XSS — foo.py:42`）
-    - 各項目（Severity / Category / Description / Exploit Scenario / Recommendation 等）は **日本語ラベル**（深刻度 / カテゴリ / 説明 / 攻撃シナリオ / 修正方法）に置き換える
-    - 本文の英語説明は意味を変えずに日本語訳する
-    - ファイルパス・行番号・コード断片・識別子（変数名・関数名等）は**翻訳せずそのまま残す**
-    - 専門用語（XSS、SQL Injection、CSRF、RCE、SSRF 等）は原語のまま残してよい
+- 指摘の全文を日本語で表示する（`references/security-review.md`「結果を示す」）
 - 「以下のセキュリティ問題が検出されたため、コミットを中止しました。」と明示
 - ステージングした内容を `git restore --staged <files>` で解除
 - スキルを終了する（コミットしない）
 
 #### 問題なしの場合
 
-- 「セキュリティレビュー: 問題なし」と日本語で表示
-- レビュー結果に補足コメントがあれば、それも日本語に翻訳して短く要約表示する
-- 次のステップへ
+- 「セキュリティレビュー: 問題なし」と表示し、次のステップへ進む
+
+#### レビューを実行できなかった場合
+
+- 「未実施」として理由を示し、コミットせずにユーザーに確認する。問題なしとして扱わない
 
 ### 7. ユーザー確認
 
@@ -294,7 +272,7 @@ description: Selects files modified in the current session, runs /security-revie
 - MUST: ステージングは `git add <files>` で対象ファイルだけを明示的に指定する
 - MUST: コミットメッセージは Conventional Commits 形式に従う
 - MUST: コミットメッセージは HEREDOC で渡す
-- MUST: コミット実行前の最終確認は `AskUserQuestion` ツールで行う（プレーンテキストでの問いかけで代替しない）
+- MUST: コミット実行前の最終確認は `AskUserQuestion` ツールで行う（プレーンテキストでの問いかけで代替しない）。使えない環境では `references/gh-conventions.md`「その場で承認を取れない環境」に従う
 - MUST: 作業完了時に作成したコミットの一覧を表示する
 - SHOULD: 論理的に意味のある単位で複数コミットに分割する
 - SHOULD: メッセージスタイル（言語・スコープ表記）は直近の `git log` に合わせる

@@ -36,6 +36,7 @@ issue-base/
     architecture-diagram.md    #   アーキテクチャ図の維持（設定で有効にする）
     branch.md                  #   ブランチ命名規則・マージ済み判定・リカバリ
     issue-sections.md          #   Issue 本文のセクション契約・タイトル規則・EARS
+    security-review.md         #   セキュリティレビューの行い方（/commit と /pr-create）
     gh-conventions.md          #   gh 操作・承認フロー・質問の作法・共通エラー
 
   assets/                      # 対象リポジトリに配置する雛形
@@ -54,7 +55,7 @@ issue-base/
    ↓ 作業ブランチを切って実装
 /commit             → セキュリティレビュー → コミット
 /products-doc-manage → Issue / PR からドキュメントへ反映（push 前）
-/pr-create          → 検証 → /bug-hunt でバグ探し →（台本があれば /app-check で録画）→ push → PR 作成
+/pr-create          → 検証 → レビュー漏れの確認 → /bug-hunt でバグ探し →（台本があれば /app-check で録画）→ push → PR 作成
 ```
 
 不具合（`[不具合]` の Issue）は、仕様と計画の代わりに `/bug-fix` を使う。
