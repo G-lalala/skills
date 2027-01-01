@@ -1,6 +1,6 @@
 # Issue 本文のセクション契約（issue-base 共通）
 
-`issue-create` / `spec-analyze` / `task-plan` / `products-doc-manage` が共有する、Issue 本文の構造とセクション分担。
+`issue-create` / `bug-fix` / `spec-analyze` / `task-plan` / `products-doc-manage` が共有する、Issue 本文の構造とセクション分担。
 **このファイルが唯一の正**。テンプレートの構成を変えたら、まずここを更新する。
 
 Issue 本文は `references/config.md` で解決した `issue_template`（既定 `.github/ISSUE_TEMPLATE/feature.md`）を土台にする。
@@ -13,6 +13,7 @@ Issue 本文は `references/config.md` で解決した `issue_template`（既定
 | セクション | 記載者 | タイミング |
 |-----------|--------|-----------|
 | `## 概要` / `## 背景・課題` / `## スコープ` | `/issue-create` | 起票時 |
+| `# bug-fix で記載` 配下（不具合のときだけ） | `/bug-fix` | 修正の確認後。途中で中断・引き渡すときはその時点 |
 | `# spec-analyze で記載` 配下 | `/spec-analyze` | 仕様確定時 |
 | `# task-plan で記載` 配下 | `/task-plan` | 実装計画確定時 |
 
@@ -26,6 +27,21 @@ Issue 本文は `references/config.md` で解決した `issue_template`（既定
 - NEVER: 担当外のセクションを書き換える（上記の例外と、`spec.risk_assessment: true` で前提の誤りの修正をユーザーが承認した場合を除く）
 
 ---
+
+## `# bug-fix で記載` 配下
+
+テンプレートには含めず、`/bug-fix` が追加する。
+置く位置は `# spec-analyze で記載` の **直前にある区切り線 `---` の前**。その見出しが無い Issue では本文の末尾に置く。
+
+| セクション | 内容 |
+|-----------|------|
+| 再現 | 環境・最小の手順・本来の動作・実際の動作。再現しなかった場合は試したことと結果 |
+| 原因 | 場所（ファイルと行）、症状につながる仕組み、確かめた実行結果、いつから起きていたか（分かれば） |
+| 修正 | 変更した内容と、同じ誤りのある場所の扱い。直していない場合は、その理由と次にすること |
+| 確認 | 直す前と後の出力、再現の操作をもう一度行った結果、未確認のもの。テストを省いた場合は理由と代わりの確認方法 |
+
+- MUST: 見出しは `## 再現` のように `##` で書き、区切り線 `---` を中に入れない
+- `/bug-fix` だけで直した Issue では、`# spec-analyze で記載` と `# task-plan で記載` はテンプレートのまま残してよい
 
 ## `# spec-analyze で記載` 配下
 

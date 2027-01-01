@@ -45,7 +45,7 @@ description: Guides the first-time setup of the issue-base skills in a repositor
 | git リポジトリのルートで、`origin` が GitHub を向いている | `git rev-parse --show-toplevel` / `git remote -v` | ルートへの移動、または remote の設定を案内する |
 | `gh` が使える | `gh auth status` | `gh auth login` を案内する |
 | リポジトリを読める | `gh repo view --json nameWithOwner,defaultBranchRef,viewerPermission` | アカウントと権限の確認を案内する |
-| スキルが揃っている | `.claude/skills/` に `issue-create` `spec-analyze` `task-plan` `commit` `products-doc-manage` `pr-create` があり、それぞれに `references/` がある | README の導入コマンドを案内する |
+| スキルが揃っている | `.claude/skills/` に `issue-create` `spec-analyze` `task-plan` `bug-fix` `commit` `products-doc-manage` `pr-create` があり、それぞれに `references/` がある | README の導入コマンドを案内する |
 | 以前の配置が残っていない | `.claude/skills/references/`・`.claude/skills/assets/`（今は各スキルの中に入る） | PJ 固有の内容が無いか確かめ、承認を得て消す |
 | 作業ツリーに無関係な変更が無い | `git status --short` | 一覧を示し、このまま進めてよいか確認する |
 

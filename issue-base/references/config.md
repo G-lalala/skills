@@ -28,22 +28,22 @@
 | キー | 用途 | 使うスキル | 自動検出 |
 |------|------|-----------|---------|
 | `repo` | 対象リポジトリ `owner/name` | 全て | `gh repo view --json nameWithOwner -q .nameWithOwner` |
-| `base_branch` | PR のベース / 作業ブランチの起点 | commit, pr-create, task-plan | `gh repo view --json defaultBranchRef -q .defaultBranchRef.name` |
+| `base_branch` | PR のベース / 作業ブランチの起点 | commit, pr-create, task-plan, bug-fix | `gh repo view --json defaultBranchRef -q .defaultBranchRef.name` |
 | `merge_strategy` | `squash` / `merge` / `rebase` | commit, pr-create | 下記「マージ戦略の検出」 |
 | `project.owner` | Projects の owner | issue-create | `repo` の owner 部分 |
 | `project.number` | Projects の番号 | issue-create | `gh project list --owner <owner> --format json` |
 | `issue_template` | Issue テンプレートのパス | issue-create, spec-analyze, task-plan | 下記「Issue テンプレートの検出」 |
-| `docs_index` | プロダクトドキュメントの索引 | products-doc-manage, spec-analyze, task-plan | `docs/products.md` の存在確認 |
+| `docs_index` | プロダクトドキュメントの索引 | products-doc-manage, spec-analyze, task-plan, bug-fix | `docs/products.md` の存在確認 |
 | `docs_root` | ドキュメント実体のディレクトリ | 同上 | `docs_index` の拡張子を除いたパス |
-| `docs_timing` | ドキュメント反映の時点。`before_push` / `before_commit` | products-doc-manage, commit, task-plan | 既定 `before_push` |
+| `docs_timing` | ドキュメント反映の時点。`before_push` / `before_commit` | products-doc-manage, commit, task-plan, bug-fix | 既定 `before_push` |
 | `diagrams.architecture` | アーキテクチャ図の維持（`architecture-diagram.md`） | products-doc-manage | 自動検出しない |
 | `spec.risk_assessment` | 仕様確定の前にリスク評価を行うか（`risk-assessment.md`） | spec-analyze, task-plan | 既定 `false` |
-| `testing` | 標準のテストルールの適用と、必須・推奨のレベル（`testing.md`） | base-setup, task-plan, pr-create, products-doc-manage | 自動検出しない。無ければルールを適用しない |
+| `testing` | 標準のテストルールの適用と、必須・推奨のレベル（`testing.md`） | base-setup, task-plan, pr-create, products-doc-manage, bug-fix | 自動検出しない。無ければルールを適用しない |
 | `app_check` | 動作確認と録画の標準ルールの適用と、PJ の取り決め（`app-check.md`） | base-setup | 自動検出しない。無いか `false` ならルールを適用しない |
 | `follow_ups` | 追従ルール（`follow-ups.md`） | commit, task-plan, pr-create | 自動検出しない |
 | `labels` | タイトル種別 → ラベルの対応 | issue-create | `gh label list` と突き合わせ |
-| `branch_types` | ブランチ名の `<type>` 候補 | commit, pr-create, task-plan | 既定値（下記） |
-| `verify.lint` / `.test` / `.build` | 検証コマンド | pr-create | 下記「検証コマンドの検出」 |
+| `branch_types` | ブランチ名の `<type>` 候補 | commit, pr-create, task-plan, bug-fix | 既定値（下記） |
+| `verify.lint` / `.test` / `.build` | 検証コマンド | pr-create, bug-fix | 下記「検証コマンドの検出」 |
 | `verify.integration` | インテグレーションテスト（本物の DB などを使うテスト）の検証コマンド | pr-create | 自動検出しない（設定にあるときだけ実行する） |
 | `verify.e2e` | E2E の検証コマンド | pr-create | 自動検出しない（設定にあるときだけ実行する） |
 | `verify.<任意の名前>` | PJ 独自の検証 | pr-create | 同上 |
