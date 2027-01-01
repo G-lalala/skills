@@ -39,7 +39,7 @@
 | `diagrams.architecture` | アーキテクチャ図の維持（`architecture-diagram.md`） | products-doc-manage | 自動検出しない |
 | `spec.risk_assessment` | 仕様確定の前にリスク評価を行うか（`risk-assessment.md`） | spec-analyze, task-plan | 既定 `false` |
 | `testing` | 標準のテストルールの適用と、必須・推奨のレベル（`testing.md`） | base-setup, task-plan, pr-create, products-doc-manage, bug-fix | 自動検出しない。無ければルールを適用しない |
-| `app_check` | 動作確認と録画の標準ルールの適用と、PJ の取り決め（`app-check.md`） | base-setup | 自動検出しない。無いか `false` ならルールを適用しない |
+| `app_check` | 動作確認と録画の標準ルールの適用と、PJ の取り決め（`app-check.md`） | base-setup, task-plan, app-check, pr-create | 自動検出しない。無いか `false` ならルールを適用しない |
 | `follow_ups` | 追従ルール（`follow-ups.md`） | commit, task-plan, pr-create | 自動検出しない |
 | `labels` | タイトル種別 → ラベルの対応 | issue-create | `gh label list` と突き合わせ |
 | `branch_types` | ブランチ名の `<type>` 候補 | commit, pr-create, task-plan, bug-fix | 既定値（下記） |

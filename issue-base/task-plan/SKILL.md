@@ -18,6 +18,7 @@ GitHub Issue の `# spec-analyze で記載` 配下の仕様を分析し、技術
 > - [`gh-conventions.md`](references/gh-conventions.md) — `gh` 操作・承認フロー・質問の作法・共通エラー
 > - [`issue-sections.md`](references/issue-sections.md) — セクション契約・記載するセクション一覧
 > - [`branch.md`](references/branch.md) — ブランチ命名規則・マージ済み判定
+> - [`app-check.md`](references/app-check.md) — 録画の台本の書き方（設定に `app_check` があるときだけ）
 >
 > これらが読めない場合は、インストールが壊れている。ユーザーにその旨を伝えたうえで、
 > 「`# task-plan で記載` 配下のみを埋め、承認を得てから `gh issue edit` する」最低限の手順で進める。
@@ -52,6 +53,7 @@ GitHub Issue の `# spec-analyze で記載` 配下の仕様を分析し、技術
 | `docs_index` / `docs_root` | プロダクトドキュメントの参照先 | `docs/products.md` の存在を確認。無ければ手順 3 をスキップする |
 | `branch_types` | ブランチ名の `<type>` 候補 | `references/branch.md` の既定値 |
 | `testing` | テストの方針を標準のルールに沿って決める | ルールを適用しない |
+| `app_check` | 操作の動画が要るかを判断し、要るときだけ台本を書く | 判断しない |
 | `docs_timing` | 完了報告で案内する手順の順番 | `before_push` |
 | `follow_ups` | 追従先の更新をタスクに含める | 含めない |
 | `spec.risk_assessment` | 合意済みのリスク方針を計画に落とすか | `false`。`true` なら `references/risk-assessment.md`「`/task-plan` での扱い」に従う |
@@ -285,6 +287,14 @@ gh issue edit <番号> --body-file <本文を書き出した一時ファイル>
 - DB の状態確認（確認用 SQL クエリ）
 - ログやコンソール出力の確認ポイント
 
+### 録画の要否
+
+設定に `app_check` があり、`video` が `false` でないときだけ検討する。
+
+- 変更が `video.when` に当てはまるかを判断する。当てはまるときだけ、`references/app-check.md`「録画の台本」の形で台本を書く
+- 当てはまらないときは Issue に何も書かず、更新案の提示で「録画: なし（理由）」と 1 行で伝える
+- 判断に迷うときは、録るか録らないかを推奨と一緒に 1 回だけ聞く
+
 ## 記載するセクション
 
 `references/issue-sections.md`「`# task-plan で記載` 配下」の表に従う。
@@ -328,6 +338,7 @@ gh issue edit <番号> --body-file <本文を書き出した一時ファイル>
 - MUST: 手動確認手順は具体的な操作と期待結果をセットで記載する（例: 「`http://localhost:3000/employees` にアクセス → 従業員一覧が表示される」）
 - MUST: API のフェーズでは curl コマンド例を記載する
 - MUST: DB のフェーズではテーブルやレコードの確認用 SQL を記載する
+- MUST: 録画の台本は、`app_check.video.when` に当てはまる変更にだけ書く（`references/app-check.md`）
 - SHOULD: フェーズに分けて段階的に実装できるよう構成する
 - SHOULD: 1タスク = 1コミット程度の粒度を目安とする
 - SHOULD: フロントエンドのフェーズではブラウザでの操作手順（URL、入力値、期待される画面）を記載する

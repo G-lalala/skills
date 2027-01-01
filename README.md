@@ -14,7 +14,7 @@ npm への公開はしない。
 
 ```bash
 # issue-base
-npx skills add G-lalala/skills -a claude-code --skill base-setup bug-fix commit issue-create pr-create products-doc-manage spec-analyze task-plan
+npx skills add G-lalala/skills -a claude-code --skill base-setup app-check bug-fix commit issue-create pr-create products-doc-manage spec-analyze task-plan
 
 # estimate-phase
 npx skills add G-lalala/skills -a claude-code --skill commit-docs create-customer-dir mockup-builder spec-analyzer
@@ -63,7 +63,8 @@ git diff .claude/skills   # 変わった内容を確認してコミットする
 
 - 本番を操作しないことと、実在の人の情報や秘密情報を映さないことは、どの PJ でも外せない
 - 後から見直すときは `/base-setup app_check` を実行する
-- 今は取り決めと、録画できることの確認まで。`/task-plan` と `/pr-create` はまだこの設定を使わない
+- `/task-plan` が動画の要る変更にだけ台本を書き、`/pr-create` が push の前に台本どおり操作して録画する。台本が無ければ録画しない
+- 途中で確かめたいときは `/app-check` を実行する。手順はどの PJ でも同じで、起動の方法などの違いは PJ のドキュメントから読む
 
 ## 既に同じスキルを入れている PJ の移行
 
