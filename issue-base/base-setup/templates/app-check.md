@@ -1,6 +1,6 @@
 # 動作確認
 
-> 最終更新: YYYY-MM-DD
+> 最終更新: YYYY-MM-DD ｜ 実装に合わせた更新は `/products-doc-manage` で行う
 
 このアプリを動かして確かめ、操作を録画する手順。守ることは、標準ルール（`.claude/skills/base-setup/references/app-check.md`）に従う。
 録画の条件・長さ・置き場所は `.claude/issue-base.yml` の `app_check` にある。

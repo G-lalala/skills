@@ -1,11 +1,12 @@
 ---
 name: products-doc-manage
-description: Keeps the in-repo product documentation (index, domain specs, ADRs, glossary) in sync with the code by reading the issues and PRs behind uncommitted work and unpushed commits. Run before committing or before pushing, depending on the project config. Triggers when the user asks to update the docs, "ドキュメントを更新して", "仕様書を反映して", "コミット前に反映して", "push 前に反映して", or invokes /products-doc-manage.
+description: Keeps every in-repo document in sync with the code after implementation - product specs (index, domain specs, ADRs, glossary, operations), the testing and app run guides, and the README - by reading the issues and PRs behind uncommitted work and unpushed commits. Run before committing or before pushing, depending on the project config. Triggers when the user asks to update the docs, "ドキュメントを更新して", "仕様書を反映して", "READMEを直して", "起動手順を更新して", "コミット前に反映して", "push 前に反映して", or invokes /products-doc-manage.
 ---
 
 # Products Document Manager
 
-このプロダクトの **最新仕様をリポジトリ内に常に保つ** ためのスキル。
+このプロダクトの **最新仕様と手順をリポジトリ内に常に保つ** ためのスキル。
+実装した後のドキュメントの更新は、仕様も、テスト・動かし方・README の手順も、すべてこのスキルが受け持つ。
 実装した内容そのものだけでなく、**コードに現れない業務背景・判断理由** と、**どの Issue / PR で反映されたか** を残すことを目的とする。
 情報源はコード差分と、それに紐づく **GitHub Issue / PR**（本文・コメント・レビュー議論）。
 対話・記述の言語は設定の `language`（既定 `ja`）に従う。
@@ -13,6 +14,7 @@ description: Keeps the in-repo product documentation (index, domain specs, ADRs,
 > **共通仕様**（このスキルの `references/` にある）
 > - [`extensions.md`](references/extensions.md) — PJ ごとの拡張の読み込み（**設定の解決より前に必ず行う**）
 > - [`config.md`](references/config.md) — 設定の読み込みと自動検出
+> - [`docs-targets.md`](references/docs-targets.md) — 更新するドキュメントの一覧と、手順のドキュメントの直し方
 > - [`gh-conventions.md`](references/gh-conventions.md) — `gh` 操作・承認フロー・共通エラー
 > - [`issue-sections.md`](references/issue-sections.md) — Issue 本文のセクション契約（情報源の読み分けに使う）
 >
@@ -28,8 +30,10 @@ description: Keeps the in-repo product documentation (index, domain specs, ADRs,
   実行する時点は設定の `docs_timing` で決まる（`before_push` = push 前・既定 / `before_commit` = コミット前）。
 - `/products-doc-manage <issue番号 or PR番号>`
   対象を明示して反映する。マージ済み PR の取りこぼしを後から埋める場合に使う。
+- `/products-doc-manage <app_check | testing | readme>`
+  そのドキュメントだけを、今の差分と、今のセッションで確かめた結果に合わせて直す。索引が無くても使える。
 - `/products-doc-manage --init`
-  ドキュメント一式の雛形を作成する（初回のみ）。
+  プロダクトドキュメント一式の雛形を作成する（初回のみ）。
 - `/products-doc-manage --audit`
   書き込みは行わず、未反映の Issue / PR と、ドキュメントとコードの乖離のみを報告する。
 - 「ドキュメントを更新して」「仕様を反映して」など自然言語での依頼
@@ -37,6 +41,8 @@ description: Keeps the in-repo product documentation (index, domain specs, ADRs,
 ---
 
 ## ドキュメント構成
+
+更新する対象の全体は `references/docs-targets.md`「対象の一覧」にある。ここでは、このスキルが雛形から作るプロダクトドキュメントの構成を示す。
 
 1 ファイルに集約せず、**変更頻度と読み手が違うもの** を分けて管理する。
 
@@ -84,10 +90,11 @@ description: Keeps the in-repo product documentation (index, domain specs, ADRs,
 | 項目 | 用途 | 未設定時 |
 |------|------|---------|
 | `repo` | 対象リポジトリ | `gh repo view --json nameWithOwner` で検出 |
-| `docs_index` / `docs_root` | ドキュメントの配置 | 既定 `docs/products.md` / `docs/products`。存在しなければ `--init` を提案する |
+| `docs_index` / `docs_root` | ドキュメントの配置 | 既定 `docs/products.md` / `docs/products`。存在しなければ `--init` を提案し（対象を指定して呼ばれたときは提案しない）、断られたらプロダクトの仕様を除いて続ける |
 | `base_branch` | `@{u}` が解決できない場合の代替基準 | リポジトリのデフォルトブランチ |
 | `docs_timing` | 主な対象と、反映後のコミットの案内 | `before_push` |
 | `diagrams.architecture` | アーキテクチャ図の維持 | 図の維持を行わない |
+| `testing.doc` / `app_check.doc` | テストと動かし方のドキュメントの更新 | そのドキュメントを対象にしない |
 
 ### 1. 対象の特定
 
@@ -101,7 +108,7 @@ git branch --show-current
 
 - MUST: `docs_timing: before_commit` では **未コミットの変更を第一の対象** とする。`before_push` では未 push のコミットを第一の対象とする
 - 未コミットの変更と未 push のコミットの両方がある場合は、合わせて 1 つの反映対象として扱う
-- どちらも無い場合は、直近のコミット範囲を確認してユーザーに対象を尋ねる
+- どちらも無い場合は、直近のコミット範囲を確認してユーザーに対象を尋ねる。ドキュメントを指定して呼ばれ、今のセッションで `/app-check` などが見つけた古い手順を直すだけなら、差分が無くても進めてよい
 - ブランチ名・コミットメッセージ・PR 本文から Issue 番号（`#12`）を抽出する
 - 引数で Issue / PR 番号が渡された場合はそれを対象にする
 - SHOULD: `<docs_index>` の「反映履歴」と突き合わせ、**未反映の Issue / PR** を検出する
@@ -131,14 +138,19 @@ gh pr list --search "<コミットSHA>" --state all --json number,title,url
 - MUST: Issue 本文だけでなく **コメント欄も読む**。業務背景や「なぜこうしなかったか」はコメントに落ちていることが多い
 - MUST: Issue に書かれた仕様と実際のコード差分が食い違う場合、**コードを正として** 記載し、食い違いをユーザーに報告する
 - SHOULD: 読み取り対象が多い場合は、まず変更ファイルからドメインを絞り込む
-- NEVER: Issue / PR / コードのいずれにも根拠が無い内容を書かない（推測で仕様を作らない）
+- NEVER: Issue / PR / コードのいずれにも根拠が無い内容を書かない（推測で仕様を作らない）。手順のドキュメントでは、今回実際に動かして確かめた結果も根拠にしてよい
 
 ### 3. 反映先の判定
+
+`references/docs-targets.md`「対象の一覧」と拡張の「対象のドキュメント」を、差分と突き合わせ、**対象ごとに「更新する / 変更なし」を決める**。引数で対象が指定されていれば、それだけを判定する。
+
+テスト・動かし方・README・運用手順は、同じファイルの「手順のドキュメントの直し方」に従って古くなった箇所を探す。
+
+プロダクトの仕様は次のとおり決める。
 
 - `<docs_index>` の「ドメイン一覧」の **対象パス** 列と変更ファイルを突き合わせ、更新すべきドメインを決める
 - 既存ドメインに当てはまらない場合は、新規ドメインの追加をユーザーに提案してから作成する
 - 設定に `diagrams.architecture` がある場合は、`references/architecture-diagram.md` に従って図を作り直すか判定する
-- 設定に `testing.doc` があり、テストの境界・コマンド・確認範囲が変わった場合は、そのドキュメントも更新する
 - 業務背景・判断理由のうち、**後から「なぜ」を問われる類のもの** は ADR に切り出す
 
 ADR に切り出す基準（1 つでも当てはまれば ADR を作る）:
@@ -150,16 +162,16 @@ ADR に切り出す基準（1 つでも当てはまれば ADR を作る）:
 
 ### 4. 反映案の提示と確認
 
-- MUST: 更新するファイルと差分の要約を提示し、「この内容で反映しますか？」と確認する
+- MUST: 更新するファイルと差分の要約を提示し、「この内容で反映しますか？」と確認する。更新しない対象は「変更なし: README, テスト」のように 1 行で添える
 - MUST: 新規 ADR を作る場合は、その全文をプレビューする
 - MUST: コードと Issue の食い違い、根拠が薄い箇所は **反映前に** 指摘する
 - 修正依頼があれば反映して再提示する
 
 ### 5. 書き込みと報告
 
-1. 各ドメインファイル・ADR・用語集を更新する
-2. `<docs_index>` の「ドメイン一覧」「反映履歴」「最終更新」を更新する
-3. 更新したファイル一覧と、ADR に記録した判断を要約して報告する
+1. 各ドメインファイル・ADR・用語集と、手順 3 で「更新する」とした手順のドキュメントを更新する
+2. 索引がある場合は、`<docs_index>` の「ドメイン一覧」「反映履歴」「最終更新」を更新する。反映先には README なども書く。Issue / PR に紐づかない、古い手順の修正だけなら、索引は変えない
+3. 更新したファイル一覧と、ADR に記録した判断、実際に動かしていない手順を要約して報告する
 
 - MUST: 更新日は `git log -1 --format=%ad --date=short` など **リポジトリ上の日付** から取得する（推測で日付を書かない）
 - MUST: コミットは作らず、変更をワークツリーに残して `/commit` を案内する。`docs_timing: before_commit` では **実装と同じコミットに含める** よう伝える
@@ -374,7 +386,7 @@ ADR に切り出す基準（1 つでも当てはまれば ADR を作る）:
 
 ## --audit の動作
 
-書き込みを行わず、以下のみ報告する。
+書き込みを行わず、以下のみ報告する。プロダクトの索引が無ければ、手順のドキュメントだけを調べる。
 
 - `<docs_index>` の反映履歴に無い、マージ済み PR / クローズ済み Issue
 - ドメイン仕様に記載があるが、対象パスにコードが存在しない項目
@@ -382,6 +394,10 @@ ADR に切り出す基準（1 つでも当てはまれば ADR を作る）:
 - Issue 番号が付いていない仕様行
 - 「業務背景」が空のドメインファイル
 - 設定に `diagrams.architecture` がある場合は、`references/architecture-diagram.md`「`--audit` で見ること」
+- README・テスト・動かし方・運用手順のうち、次に当てはまる箇所
+  - 書かれたコマンド（`package.json` の scripts・`Makefile` のターゲットなど）・パス・環境変数・リンク先が、リポジトリに無い
+  - 雛形の `<...>` が埋まらずに残っている
+  - 同じ手順が複数のドキュメントに書き写されている
 
 ---
 
@@ -395,14 +411,16 @@ ADR に切り出す基準（1 つでも当てはまれば ADR を作る）:
 | コミットに Issue 番号が無い | ブランチ名・PR を探し、それでも不明なら対象 Issue をユーザーに尋ねる |
 | Issue とコードの内容が食い違う | コードを正として記載し、食い違いを報告する。必要なら Issue 側の修正を提案する |
 | 対象ドメインが判定できない | 変更ファイル一覧を提示し、どのドメインに属するかユーザーに確認する |
-| `<docs_index>` が存在しない | `--init` の実行を提案する。承認されなければ書き込みを行わず中断する |
+| `<docs_index>` が存在しない | `--init` の実行を提案する。承認されなければ、プロダクトの仕様には書き込まず、README などほかの対象だけを続ける。ほかの対象も無ければ中断する |
+| `testing.doc` / `app_check.doc` のファイルが無い | 作らずに `/base-setup testing`・`/base-setup app_check` を案内し、ほかの対象を続ける |
 
 ---
 
 ## ルール
 
 - MUST: 対象リポジトリ・ドキュメント配置は **設定または自動検出** で決める（`references/config.md`）
-- MUST: 情報源は **コード差分と、それに紐づく Issue / PR**。この 3 つに根拠が無い記述をしない
+- MUST: 情報源は **コード差分と、それに紐づく Issue / PR**。この 3 つに根拠が無い記述をしない（手順のドキュメントは、実際に動かして確かめた結果も根拠にしてよい）
+- MUST: 更新の対象と条件は `references/docs-targets.md` に従う。差分に関係の無いドキュメントに手を付けない
 - MUST: 仕様行には Issue 番号を付け、システム仕様からどの Issue で入ったかを辿れるようにする
 - MUST: コードに書かれていない業務背景・判断理由を優先的に拾う。コードを読めば分かることの転記に時間を使わない
 - MUST: 書き込み前にユーザーの承認を得る

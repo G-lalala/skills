@@ -14,6 +14,7 @@ push 前に **base がどれだけ進んだか** と **コンフリクトの有�
 > - [`config.md`](references/config.md) — 設定の読み込みと自動検出
 > - [`testing.md`](references/testing.md) — 標準のテストルール（設定に `testing` があるときだけ）
 > - [`app-check.md`](references/app-check.md) — 動作確認と録画の標準ルール（設定に `app_check` があるときだけ）
+> - [`docs-targets.md`](references/docs-targets.md) — 更新するドキュメントの一覧
 > - [`branch.md`](references/branch.md) — ブランチ命名規則・マージ済み判定・リカバリ手順
 > - [`gh-conventions.md`](references/gh-conventions.md) — `gh` 操作・承認フロー・共通エラー
 >
@@ -48,7 +49,7 @@ push 前に **base がどれだけ進んだか** と **コンフリクトの有�
 | `testing` | push 前のテストルールの確認 | 確認しない |
 | `app_check` | Issue に録画の台本があるとき、push 前に操作して録画する | 録画しない |
 | `follow_ups` | PR 本文に転記するチェックリスト | 転記しない |
-| `docs_index` | ドキュメント更新の要否確認 | `docs/products.md` の存在を確認。無ければ確認をスキップ |
+| `docs_index` / `docs_root` / `testing.doc` / `app_check.doc` / `diagrams.architecture` | ドキュメント更新の要否確認 | `references/docs-targets.md` の条件に当てはまらない対象は確認しない |
 
 - MUST: base 追従は **merge**（`git merge origin/<base>`）で行う。push 済みブランチを rebase しない
 - MUST: 解決した `<base>` と検証コマンドを、最初の判定結果と一緒にユーザーへ提示する
@@ -126,7 +127,7 @@ gh pr list --head <branch> --state all --json number,state,mergedAt
 | 現在のブランチが既に `<base>` へマージ済み | **push しない**。「マージ済みブランチにいた場合のリカバリ」へ |
 | 上記いずれでもない | 次へ進む |
 
-- MUST: `<docs_index>` が存在するリポジトリで、ドキュメント更新が必要そうな変更（機能追加・仕様変更）が含まれる場合、`/products-doc-manage` を先に実行したかユーザーに確認する
+- MUST: ブランチの差分を `references/docs-targets.md`「対象の一覧」（拡張の「対象のドキュメント」を含む）と突き合わせ、更新が要る変更があるのに、その対象のドキュメントが変わっていない場合は、対象の名前を挙げて、先に `/products-doc-manage` を実行するかユーザーに確認する。当てはまらなければ聞かない
 
 #### `<base>` 上にいた場合のリカバリ
 
@@ -230,7 +231,7 @@ Issue 番号は手順 5 と同じ方法で決め、推測した場合はここ�
 | 環境や道具の都合で録画できなかった | 「未確認（理由）」として PR 本文と報告に書き、次へ進む。録画できたことにしない |
 
 - MUST: 録画するのは、これから push する版にする。録画した後にコードを直したら録り直す
-- MUST: `doc` を直して未コミットの変更ができた場合は、`/commit` を案内してから push する。ドキュメントだけの変更なら録り直さない
+- MUST: 手順が古いと分かり `/products-doc-manage app_check` で直した場合は、`/commit` を案内してから push する。ドキュメントだけの変更なら録り直さない
 
 ### 4. push
 

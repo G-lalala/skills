@@ -11,6 +11,7 @@ description: Selects files modified in the current session, runs /security-revie
 > **共通仕様**（このスキルの `references/` にある）
 > - [`extensions.md`](references/extensions.md) — PJ ごとの拡張の読み込み（**設定の解決より前に必ず行う**）
 > - [`config.md`](references/config.md) — 設定の読み込みと自動検出
+> - [`docs-targets.md`](references/docs-targets.md) — 更新するドキュメントの一覧（`docs_timing: before_commit` のときだけ）
 > - [`branch.md`](references/branch.md) — ブランチ命名規則・マージ済み判定・作業ブランチの作成手順
 > - [`gh-conventions.md`](references/gh-conventions.md) — `gh` 操作・承認フロー・共通エラー
 >
@@ -41,7 +42,7 @@ description: Selects files modified in the current session, runs /security-revie
 | `base_branch` (`<base>`) | コミットを止める関門の基準・作業ブランチの起点 | リポジトリのデフォルトブランチ |
 | `merge_strategy` | マージ済み判定の説明に使う | `gh repo view` の `*MergeAllowed` から判定 |
 | `branch_types` | ブランチ名の `<type>` 候補 | `references/branch.md` の既定値 |
-| `docs_timing` / `docs_root` | コミット前にドキュメント反映を確認するか | `before_push`（コミット時は確認しない） |
+| `docs_timing` と、`docs_index` / `docs_root` / `testing.doc` / `app_check.doc` / `diagrams.architecture` | コミット前にドキュメント反映を確認するか | `before_push`（コミット時は確認しない） |
 | `follow_ups` | 追従ルール | 何もしない |
 
 ### 1. セッション操作ファイルの特定
@@ -101,8 +102,8 @@ description: Selects files modified in the current session, runs /security-revie
 
 `docs_timing` が `before_commit` のときだけ行う（実装とドキュメントを同じコミットに含める運用）。
 
-- MUST: コミット対象に機能追加・仕様変更・運用手順の変更が含まれるのに `<docs_root>/` 配下の変更が 1 つも無い場合、先に `/products-doc-manage` を実行するかユーザーに確認する
-- ユーザーが不要と判断した場合と、リファクタ・テスト追加・設定変更だけの場合は、そのまま進む
+- MUST: コミット対象を `references/docs-targets.md`「対象の一覧」（拡張の「対象のドキュメント」を含む）と突き合わせ、更新が要る変更があるのに、その対象のドキュメントが変わっていない場合は、対象の名前を挙げて、先に `/products-doc-manage` を実行するかユーザーに確認する
+- 当てはまる変更が無い場合と、ユーザーが不要と判断した場合は、そのまま進む
 
 ### 3.6. 追従ルールの実行
 

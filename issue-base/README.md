@@ -21,12 +21,13 @@ issue-base/
   bug-fix/SKILL.md             # 不具合を再現し、原因を確かめてから直す
   app-check/SKILL.md           # アプリを動かして確かめ、台本があれば録画する
   commit/SKILL.md              # セキュリティレビュー後に Conventional Commits でコミット
-  products-doc-manage/SKILL.md # Issue / PR からプロダクトドキュメントへ反映
+  products-doc-manage/SKILL.md # 実装後のドキュメントの更新をすべて行う（仕様・手順・README）
   pr-create/SKILL.md           # push して PR を作成
 
   references/                  # 全スキルが参照する共通仕様（唯一の正）
     config.md                  #   設定の読み込みと自動検出
     extensions.md              #   PJ ごとの拡張の読み込みと優先順位
+    docs-targets.md            #   更新するドキュメントの一覧と、作るスキル・更新の条件
     follow-ups.md              #   追従ルール（あるファイルを変えたら別のファイルも変える）
     testing.md                 #   標準のテストルール（必須・推奨のレベル）
     app-check.md               #   動作確認と録画の標準ルール（設定で有効にする）
@@ -65,6 +66,9 @@ issue-base/
 ```
 
 `docs_timing: before_commit` にすると `/products-doc-manage` → `/commit` の順になり、実装とドキュメントが同じコミットに入る。
+
+ドキュメントを最初に作るのは `/base-setup`（テスト・動かし方）と `/products-doc-manage --init`（プロダクトの仕様）、
+実装に合わせた更新はすべて `/products-doc-manage`。対象は `references/docs-targets.md` を参照。
 
 Issue 本文のセクション分担は `references/issue-sections.md` を参照。
 

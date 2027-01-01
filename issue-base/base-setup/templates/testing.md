@@ -1,6 +1,6 @@
 # テスト
 
-> 最終更新: YYYY-MM-DD
+> 最終更新: YYYY-MM-DD ｜ 実装に合わせた更新は `/products-doc-manage` で行う
 
 このリポジトリのテストの書き方。層ごとの役割と必須のルールは、標準のテストルール（`.claude/skills/base-setup/references/testing.md`）に従う。
 標準から変えた点は `.claude/issue-base.yml` の `testing` にある。ここには、このリポジトリに固有のことだけを書く。
