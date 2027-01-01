@@ -1,6 +1,6 @@
 ---
 name: base-setup
-description: Guides the first-time setup of the issue-base skills in a repository by detecting what it can, asking for the rest one question at a time, writing the config and project extensions, installing the standard testing rules, and running the configured checks to prove the setup works. Triggers when the user asks to set up or reconfigure these skills, "スキルのセットアップをして", "初期設定をして", "テストのルールを入れて", "設定が動くか確認して", or invokes /base-setup.
+description: Guides the first-time setup of the issue-base skills in a repository by detecting what it can, asking for the rest one question at a time, writing the config and project extensions, installing the standard testing and app-check rules, and running the configured checks to prove the setup works. Triggers when the user asks to set up or reconfigure these skills, "スキルのセットアップをして", "初期設定をして", "テストのルールを入れて", "動画の撮り方を決めて", "設定が動くか確認して", or invokes /base-setup.
 ---
 
 # Base Setup
@@ -9,7 +9,7 @@ description: Guides the first-time setup of the issue-base skills in a repositor
 設定ファイルを書いて終わりにせず、設定したコマンドと GitHub の操作が実際に動くことを確かめるまでを担当する。
 何度実行してもよい。2 回目以降は、足りない項目と動かない項目だけを扱う。
 
-テストは **標準のルールを用意してあり**、必須のものは理由と期限なしには外せない。PJ ごとの違いは設定で表す。
+テストと、動作確認・録画には **標準のルールを用意してあり**、必須のものは理由と期限なしには外せない。PJ ごとの違いは設定で表す。
 
 > **共通仕様**（このスキルの `references/` にある）
 > - [`config.md`](references/config.md) — 設定項目の一覧・自動検出・検証コマンドの書き方
@@ -18,6 +18,7 @@ description: Guides the first-time setup of the issue-base skills in a repositor
 > - [`issue-sections.md`](references/issue-sections.md) — Issue テンプレートに必要なセクション・ラベルの既定
 > - [`follow-ups.md`](references/follow-ups.md) — 追従ルールの書き方
 > - [`testing.md`](references/testing.md) — 標準のテストルールと、必須・推奨のレベル
+> - [`app-check.md`](references/app-check.md) — 動作確認と録画の標準ルール（画面のある PJ）
 > - 必要になったときだけ: [`risk-assessment.md`](references/risk-assessment.md) / [`architecture-diagram.md`](references/architecture-diagram.md)
 >
 > これらが読めない場合は、インストールが壊れている。README の導入コマンドで入れ直すよう案内して中断する。
@@ -25,7 +26,7 @@ description: Guides the first-time setup of the issue-base skills in a repositor
 ## 起動方法
 
 - `/base-setup` — 初期設定を最初から最後まで行う。設定が既にあれば、足りないところだけ聞く
-- `/base-setup <項目>` — その項目だけを見直す（例: `testing`、`verify`、`project`、`docs`）
+- `/base-setup <項目>` — その項目だけを見直す（例: `testing`、`app_check`、`verify`、`project`、`docs`）
 - `/base-setup --check` — 何も書き換えず、手順 1 と手順 5 の確認だけを行う
 - 「スキルのセットアップをして」「設定が動くか確認して」など自然言語での依頼
 
@@ -35,7 +36,7 @@ description: Guides the first-time setup of the issue-base skills in a repositor
 
 **前提の確認 → 自動検出 → 質問 → まとめて承認 → 書き込み → 動作テスト → 報告** の順で動く。
 
-最初に全体の段階を示し、質問のたびに「3/6 テストと検証コマンド」のように今の位置を添える。
+最初に全体の段階を示し、質問のたびに「3/7 テストと検証コマンド」のように今の位置を添える。
 
 ### 1. 前提の確認
 
@@ -61,6 +62,7 @@ description: Guides the first-time setup of the issue-base skills in a repositor
 | `CLAUDE.md`・`AGENTS.md`・`README.md`・`CONTRIBUTING.md` | 開発の進め方、コマンドの実行方法（コンテナ経由など）、追従ルール |
 | `package.json`・`Makefile`・compose・CI の設定 | lint / 型検査 / テスト / build / インテグレーション / E2E のコマンド |
 | テストの設定・CI・既存のテストのモックの対象・テストのドキュメント | 標準のテストルールをどこまで満たしているか |
+| 起動の手順、開発用のユーザーと初期データ、E2E の部品、録画の手順やスクリプト、`.gitignore`、`ffmpeg` の有無 | 動作確認の 5 段階（`references/app-check.md`「確認の流れ」）のうち、既にあるものと足りないもの |
 | `git log --oneline -20`・`git branch -r` | コミットの言語、ブランチの命名 |
 | `docs/` | プロダクトドキュメントの有無と置き場所 |
 | `git diff HEAD -- .claude/skills` と、`git log --oneline -5 -- .claude/skills` の直前の版 | **スキルに直接書かれていた PJ 固有の内容**。入れ替えで消えるので、設定か拡張へ移す候補にする |
@@ -83,11 +85,11 @@ description: Guides the first-time setup of the issue-base skills in a repositor
 表で「未定」の項目と、検出では決められない次の項目を、**1 つずつ** `AskUserQuestion` で聞く。
 推奨の選択肢を先頭に置き、選ぶと何が変わるかを一言添える。答えが出ている項目は飛ばす。
 
-#### 1/6 基本
+#### 1/7 基本
 
 ベースブランチとマージ戦略。候補が複数あるときだけ聞く。
 
-#### 2/6 PJ 管理
+#### 2/7 PJ 管理
 
 - Issue を GitHub Projects に紐づけるか。紐づけるなら、どのプロジェクトか
 - 紐づける場合、Status や Iteration などの運用があるか。`gh project field-list <番号> --owner <owner> --format json` で実在するフィールドと選択肢を示して聞く
@@ -95,7 +97,7 @@ description: Guides the first-time setup of the issue-base skills in a repositor
 
 フィールドの運用は設定項目に無いため、`extensions/common.md` に書く。
 
-#### 3/6 テストと検証コマンド
+#### 3/7 テストと検証コマンド
 
 標準のテストルール（`references/testing.md`）を既定で使う。次の順に進める。
 
@@ -110,16 +112,31 @@ description: Guides the first-time setup of the issue-base skills in a repositor
 - MUST: `must` の一覧と、下げると何が守られなくなるかを示してから聞く。まとめて下げる選択肢を出さない
 - MUST: 既存のコードのカバレッジが下限に届かない場合は、**今の値を実測して** 示す。`期限を決めて後で整える` では、`coverage` を今の値（小数点以下切り捨て）にして、それより下がらないようにする
 
-#### 4/6 ドキュメント
+#### 4/7 動作確認と録画
+
+画面のある PJ だけで行う。画面が無ければ聞かずに飛ばし、`app_check` を書かない。
+
+1. **現状を示す。** 確認の流れの 5 段階ごとに、「ある（場所）/ 一部だけ / 無い」を表にする。複数のドキュメントに分かれていれば、すべての場所を書く
+2. **取り決めを使うか聞く。** 使わない場合は `app_check: false` と書いて次へ進む（次の実行で同じことを聞かないため）。「後で決める」なら書かない
+3. **録画の取り決めを聞く。** `references/app-check.md`「PJ ごとの設定」の既定値を 1 つの表で示し、変えるものだけを決める。次の 3 つは、表の確認で済ませず 1 つずつ聞く
+   - どういう変更のときに録るか（`video.when`）。録画しないことも選べる
+   - 誰に、どこで見せるか（`video.share`）。リポジトリに入れるか（`video.commit`）。リポジトリや PR が公開なら、そのことを添える
+   - 標準ルールのほかに、映してはいけないものがあるか
+4. **足りない段階を埋める。** 使うユーザー、データの用意、片付けで戻すもののうち、調べて分からないものだけを聞く
+5. **ルールのレベルを変えるか、1 回だけ聞く。** `safe-target` と `no-real-data` は下げられないことを添える
+
+- MUST: 既に録画の手順がある PJ では、目的（顧客への報告など）と道具を確かめ、置き換えるか、別の目的として並べるかを聞く
+
+#### 5/7 ドキュメント
 
 - プロダクトドキュメントを使うか、置き場所はどこか
 - 反映する時点（`docs_timing`）。実装と同じコミットに含めるなら `before_commit`、push の前にまとめるなら `before_push`
 
-#### 5/6 追従ルール
+#### 6/7 追従ルール
 
 `CLAUDE.md` や以前のスキルから見つけた「あるファイルを変えたら別のファイルも変える」ルールを示し、`follow_ups` に入れるものを聞く。見つからなければ、そういうルールがあるかを 1 回だけ聞く。
 
-#### 6/6 進め方の好み
+#### 7/7 進め方の好み
 
 - 仕様を書く前のリスク評価（`spec.risk_assessment`）を行うか
 - アーキテクチャ図を自動で維持するか（図の情報源になるファイルがある場合だけ聞く）
@@ -137,6 +154,8 @@ description: Guides the first-time setup of the issue-base skills in a repositor
 | `.claude/issue-base.yml` | `assets/issue-base.yml` の構成と並びに合わせる。使わない項目は書かない |
 | `.claude/issue-base/extensions/*.md` | 値で表せないルール。書くことがあるファイルだけ作る |
 | テストの仕組み | 手順 3 で「今、整える」を選んだもの。下の「テストの仕組みを入れる」に従う |
+| 動作確認のドキュメント | `app_check` を使うときだけ。[`templates/app-check.md`](templates/app-check.md) を土台に、置き場所は `<docs_root>/app-check.md`（`docs_root` を使わない PJ では `.claude/issue-base/app-check.md`）を既定とする。今ある手順はリンクにする |
+| `.gitignore` | `video.commit` が `false` で、`video.dir` がまだ対象外になっていないときだけ 1 行足す |
 | `.github/ISSUE_TEMPLATE/feature.md` | 使えるテンプレートが無いときだけ `assets/feature.md` を置く |
 
 - MUST: 既存の `.claude/issue-base.yml` は、足りないキーの追記と、手順 3 でユーザーが変えると答えた値の変更だけを行い、コメントを残す
@@ -182,8 +201,11 @@ description: Guides the first-time setup of the issue-base skills in a repositor
 | 8 | テストルールが設定どおりか | `must` のルールごとに「守る仕組み」が実在するか確かめる。`reason` / `until` の無い引き下げと、期限を過ぎた引き下げが無いか |
 | 9 | カバレッジの下限が効く | 下限を一時的に 100% にして実行し、テストのコマンドが失敗することを確かめる（実測が 100% の場合は設定の確認だけでよい）。設定ファイルは変えず、コマンドの引数で渡す |
 | 10 | 追従ルールのコマンドが動く | `follow_ups` の `run` を実行し、`outputs` に意図しない差分が出ないか見る |
+| 11 | 動作確認の取り決めが設定どおりか | `app_check` があるときだけ。`doc` が実在し、5 段階が `<...>` のまま残っていないか。下げられないルールの引き下げと、`reason` / `until` の無い引き下げが無いか |
+| 12 | 動作確認と録画ができる | `app_check` があるときだけ。`doc` の手順どおりに起動し、データを変えない操作（画面を開いて移動するなど）を 10 秒ほど録る。`video: false` なら画面の画像を残す。映っている内容を確かめ、片付けた後も証拠が残り、`git status` に出ないこと（`commit: true` の場合を除く）を見る |
 
-- MUST: 7・9・10 は、実行するコマンドの一覧を示して承認を得てから実行する。データを作り直すもの、時間のかかるものは、その旨を添える
+- MUST: 7・9・10・12 は、実行するコマンドの一覧を示して承認を得てから実行する。データを作り直すもの、時間のかかるものは、その旨を添える
+- MUST: 12 で使う録画のスクリプトは、PJ に既にあるものか、スクラッチパッドに置いた一時的なものを使う。撮った動画はユーザーに見せ、見やすさを確かめてもらう
 - MUST: `cleanup` があれば、成否にかかわらず最後に実行する。`paths` や `when` の条件は、このテストでは無視して実行する
 - MUST: 失敗したら、**設定の誤り**（コマンド名・パス）、**環境の不足**（コンテナ未起動・依存の未インストール）、**元からのコードの失敗** のどれかを切り分ける
   - 設定の誤りは、修正案を示して承認を得て直し、その項目だけをやり直す
