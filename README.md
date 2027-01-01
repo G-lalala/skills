@@ -66,6 +66,14 @@ git diff .claude/skills   # 変わった内容を確認してコミットする
 - `/task-plan` が動画の要る変更にだけ台本を書き、`/pr-create` が push の前に台本どおり操作して録画する。台本が無ければ録画しない
 - 途中で確かめたいときは `/app-check` を実行する。手順はどの PJ でも同じで、起動の方法などの違いは PJ のドキュメントから読む
 
+## ドキュメントの更新
+
+実装した後のドキュメントの更新は、すべて `/products-doc-manage` が行う。対象は、プロダクトの仕様・運用手順・構成図・テスト・アプリの動かし方・README（[一覧と更新の条件](issue-base/references/docs-targets.md)）。
+
+- 差分で古くなったところだけを直す。関係のないドキュメントには触らない
+- 1 つだけ直すときは `/products-doc-manage readme` のように指定する（`app_check`・`testing` も使える）
+- PJ 独自のドキュメントを足す、README を外すなどは、`.claude/issue-base/extensions/products-doc-manage.md` に書く
+
 ## 既に同じスキルを入れている PJ の移行
 
 1. 今のスキルをコミットしてから、「導入」のコマンドを実行する。同じ名前のスキルは置き換わる

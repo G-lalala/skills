@@ -19,7 +19,7 @@ description: Guides the first-time setup of the issue-base skills in a repositor
 > - [`follow-ups.md`](references/follow-ups.md) — 追従ルールの書き方
 > - [`testing.md`](references/testing.md) — 標準のテストルールと、必須・推奨のレベル
 > - [`app-check.md`](references/app-check.md) — 動作確認と録画の標準ルール（画面のある PJ）
-> - 必要になったときだけ: [`risk-assessment.md`](references/risk-assessment.md) / [`architecture-diagram.md`](references/architecture-diagram.md)
+> - 必要になったときだけ: [`docs-targets.md`](references/docs-targets.md) / [`risk-assessment.md`](references/risk-assessment.md) / [`architecture-diagram.md`](references/architecture-diagram.md)
 >
 > これらが読めない場合は、インストールが壊れている。README の導入コマンドで入れ直すよう案内して中断する。
 
@@ -130,6 +130,7 @@ description: Guides the first-time setup of the issue-base skills in a repositor
 #### 5/7 ドキュメント
 
 - プロダクトドキュメントを使うか、置き場所はどこか
+- 実装に合わせて更新したい PJ 独自のドキュメントがあるか（`docs/` などで見つけたものを候補に示す）。あれば `extensions/products-doc-manage.md` に「対象のドキュメント」の表で書く（`references/docs-targets.md`「PJ ごとに変える」）
 - 反映する時点（`docs_timing`）。実装と同じコミットに含めるなら `before_commit`、push の前にまとめるなら `before_push`
 
 #### 6/7 追従ルール
@@ -163,6 +164,7 @@ description: Guides the first-time setup of the issue-base skills in a repositor
 - MUST: 存在しないラベルの作成（`gh label create`）は、名前を示して承認を得てから行う
 - MUST: `.claude/issue-base.yml` と `extensions/` に、トークン・パスワード・個人情報を書かない
 - NEVER: `.claude/skills/` の中を書き換える
+- MUST: テストと動作確認のドキュメントは、**無いときに作る** のと、取り決めを変えたときにかかわる箇所を直すのだけを行う。コードの変化で古くなった記述は `/products-doc-manage testing`・`/products-doc-manage app_check` を案内する
 - プロダクトドキュメントの雛形は、このスキルでは作らない。手順 6 で `/products-doc-manage --init` を案内する
 
 #### テストの仕組みを入れる
@@ -234,6 +236,7 @@ description: Guides the first-time setup of the issue-base skills in a repositor
   2. プロダクトドキュメントを使うが、まだ無い場合は `/products-doc-manage --init`
   3. 最初の機能を `/issue-create` で起票する
 - 設定を後から変えるときは、`/base-setup <項目>` か、ファイルの直接編集でよいことを伝える
+- 実装に合わせたドキュメントの更新は、README も含めて `/products-doc-manage` が行うことを伝える
 
 ---
 

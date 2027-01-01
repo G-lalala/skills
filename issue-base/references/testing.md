@@ -85,6 +85,10 @@ testing:
 - MUST: `testing.doc` を読み、不具合を捕まえられる最も下の層にテストを足す
 - MUST: 分岐や業務ルールを変える修正では、`layer-plan` が `must` ならテストを省かない。省くしかない場合は、`/pr-create` で止まることを伝え、設定で引き下げるかをユーザーに選んでもらう
 
+## `/products-doc-manage` での扱い
+
+- MUST: テストの境界・コマンド・確認範囲が変わったら `testing.doc` を直す（`docs-targets.md`）
+
 ## `/pr-create` での扱い
 
 検証コマンドの実行後、push の前に、ブランチの差分を `must` と `should` のルールに照らす。

@@ -19,6 +19,7 @@ description: Fixes a bug from a GitHub issue by reproducing it, proving the root
 > - [`issue-sections.md`](references/issue-sections.md) — セクション契約・`# bug-fix で記載` の構成と置く位置
 > - [`branch.md`](references/branch.md) — ブランチ命名規則・作業ブランチの作成手順
 > - [`testing.md`](references/testing.md) — 標準のテストルール（設定に `testing` があるときだけ）
+> - [`docs-targets.md`](references/docs-targets.md) — 更新するドキュメントの一覧
 >
 > これらが読めない場合は、インストールが壊れている。ユーザーにその旨を伝えたうえで、
 > 「再現と原因の根拠を示し、承認を得てから直す」最低限の手順で進める。
@@ -184,7 +185,7 @@ gh issue edit <番号> --body-file <本文を書き出した一時ファイル>
 - 何が壊れていたか、原因、直した内容、確認の結果（直す前と後の出力）、未確認のもの
 - 別の Issue にした方がよいもの（同じ誤りのある別の場所、調べる途中で見つけた別の不具合）。起票は `/issue-create` で行う
 - 原因が分かるまでに時間がかかった場合は、次に早く気づけるログや検査を 1 つ提案する
-- 次のアクションとして `/commit` → `/products-doc-manage` → `/pr-create` を案内する（`docs_timing: before_commit` なら `/products-doc-manage` → `/commit` の順）。仕様の記述が正しいままなら、ドキュメントの更新は要らないと伝える
+- 次のアクションとして `/commit` → `/products-doc-manage` → `/pr-create` を案内する（`docs_timing: before_commit` なら `/products-doc-manage` → `/commit` の順）。`references/docs-targets.md` のどの対象も古くなっていなければ、ドキュメントの更新は要らないと伝える
 
 テストと修正は **同じコミット** に入れる。失敗するテストだけのコミットは、コミット時の検査で止まり、`git bisect` の妨げにもなる。直す前に失敗した証拠は、Issue と PR の記録で残す。
 
