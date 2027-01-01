@@ -83,6 +83,23 @@
 #       reason: E2E の環境を準備している途中
 #       until: 2027-03-31
 
+# --- 動作確認と録画 -----------------------------------------------------
+# 動作確認と録画の標準ルールを適用する（references/app-check.md）。画面のある PJ だけ。/base-setup が PJ に合わせて書く
+# 使わない場合は app_check: false
+# app_check:
+#   doc: docs/products/app-check.md
+#   video:                      # 録画しないなら video: false
+#     when: 画面の見た目か操作の流れが変わるとき
+#     viewports: [desktop]      # desktop | mobile
+#     max_seconds: 90
+#     format: mp4               # mp4（ffmpeg が要る） | webm
+#     dir: .artifacts/videos
+#     commit: false             # false なら dir を .gitignore に入れる
+#     share: 完了の報告に添付する
+#     keep: PR をマージするまで
+#   rules:                      # 既定から変えるものだけ
+#     saved-value: must
+
 # --- 進め方 -------------------------------------------------------------
 # 仕様を書く前に、リスクの洗い出しと合意形成を行う
 # spec:
