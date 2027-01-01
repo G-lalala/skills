@@ -27,6 +27,7 @@ issue-base/
     extensions.md              #   PJ ごとの拡張の読み込みと優先順位
     follow-ups.md              #   追従ルール（あるファイルを変えたら別のファイルも変える）
     testing.md                 #   標準のテストルール（必須・推奨のレベル）
+    app-check.md               #   動作確認と録画の標準ルール（設定で有効にする）
     risk-assessment.md         #   仕様確定前のリスク評価（設定で有効にする）
     architecture-diagram.md    #   アーキテクチャ図の維持（設定で有効にする）
     branch.md                  #   ブランチ命名規則・マージ済み判定・リカバリ
@@ -83,6 +84,7 @@ Issue テンプレートが無いリポジトリでは、`/issue-create` の初�
 | `docs_timing` | `before_push`。`before_commit` も選べる |
 | `verify.*` | `lint` / `test` / `build` は `package.json` / `Makefile` 等から検出（実行前に確認）。それ以外は書いたときだけ実行 |
 | `testing` | 無し（ルールを適用しない）。`/base-setup` が標準のルールで書く |
+| `app_check` | 無し（ルールを適用しない）。画面のある PJ で `/base-setup` が書く |
 | `follow_ups` | 無し |
 | `spec.risk_assessment` | `false` |
 | `diagrams.architecture` | 無し |
