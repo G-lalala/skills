@@ -19,6 +19,7 @@ issue-base/
   spec-analyze/SKILL.md        # Issue に仕様（EARS）を書く
   task-plan/SKILL.md           # Issue に実装計画を書く
   bug-fix/SKILL.md             # 不具合を再現し、原因を確かめてから直す
+  app-check/SKILL.md           # アプリを動かして確かめ、台本があれば録画する
   commit/SKILL.md              # セキュリティレビュー後に Conventional Commits でコミット
   products-doc-manage/SKILL.md # Issue / PR からプロダクトドキュメントへ反映
   pr-create/SKILL.md           # push して PR を作成
@@ -51,7 +52,7 @@ issue-base/
    ↓ 作業ブランチを切って実装
 /commit             → セキュリティレビュー → コミット
 /products-doc-manage → Issue / PR からドキュメントへ反映（push 前）
-/pr-create          → 検証 → push → PR 作成
+/pr-create          → 検証 →（台本があれば /app-check で録画）→ push → PR 作成
 ```
 
 不具合（`[不具合]` の Issue）は、仕様と計画の代わりに `/bug-fix` を使う。

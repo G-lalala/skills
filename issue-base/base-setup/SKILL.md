@@ -45,7 +45,7 @@ description: Guides the first-time setup of the issue-base skills in a repositor
 | git リポジトリのルートで、`origin` が GitHub を向いている | `git rev-parse --show-toplevel` / `git remote -v` | ルートへの移動、または remote の設定を案内する |
 | `gh` が使える | `gh auth status` | `gh auth login` を案内する |
 | リポジトリを読める | `gh repo view --json nameWithOwner,defaultBranchRef,viewerPermission` | アカウントと権限の確認を案内する |
-| スキルが揃っている | `.claude/skills/` に `issue-create` `spec-analyze` `task-plan` `bug-fix` `commit` `products-doc-manage` `pr-create` があり、それぞれに `references/` がある | README の導入コマンドを案内する |
+| スキルが揃っている | `.claude/skills/` に `issue-create` `spec-analyze` `task-plan` `bug-fix` `app-check` `commit` `products-doc-manage` `pr-create` があり、それぞれに `references/` がある | README の導入コマンドを案内する |
 | 以前の配置が残っていない | `.claude/skills/references/`・`.claude/skills/assets/`（今は各スキルの中に入る） | PJ 固有の内容が無いか確かめ、承認を得て消す |
 | 作業ツリーに無関係な変更が無い | `git status --short` | 一覧を示し、このまま進めてよいか確認する |
 
@@ -154,7 +154,7 @@ description: Guides the first-time setup of the issue-base skills in a repositor
 | `.claude/issue-base.yml` | `assets/issue-base.yml` の構成と並びに合わせる。使わない項目は書かない |
 | `.claude/issue-base/extensions/*.md` | 値で表せないルール。書くことがあるファイルだけ作る |
 | テストの仕組み | 手順 3 で「今、整える」を選んだもの。下の「テストの仕組みを入れる」に従う |
-| 動作確認のドキュメント | `app_check` を使うときだけ。[`templates/app-check.md`](templates/app-check.md) を土台に、置き場所は `<docs_root>/app-check.md`（`docs_root` を使わない PJ では `.claude/issue-base/app-check.md`）を既定とする。今ある手順はリンクにする |
+| 動作確認のドキュメント | `app_check` を使うときだけ。[`templates/app-check.md`](templates/app-check.md) を土台に、置き場所は `<docs_root>/app-check.md`（`docs_root` を使わない PJ では `.claude/issue-base/app-check.md`）を既定とする。今ある手順はリンクにする。「見せ方の一覧」には、よく使う画面を 3 つまで、実際のコードから行き方と結果を調べて書く |
 | `.gitignore` | `video.commit` が `false` で、`video.dir` がまだ対象外になっていないときだけ 1 行足す |
 | `.github/ISSUE_TEMPLATE/feature.md` | 使えるテンプレートが無いときだけ `assets/feature.md` を置く |
 
@@ -202,7 +202,7 @@ description: Guides the first-time setup of the issue-base skills in a repositor
 | 9 | カバレッジの下限が効く | 下限を一時的に 100% にして実行し、テストのコマンドが失敗することを確かめる（実測が 100% の場合は設定の確認だけでよい）。設定ファイルは変えず、コマンドの引数で渡す |
 | 10 | 追従ルールのコマンドが動く | `follow_ups` の `run` を実行し、`outputs` に意図しない差分が出ないか見る |
 | 11 | 動作確認の取り決めが設定どおりか | `app_check` があるときだけ。`doc` が実在し、5 段階が `<...>` のまま残っていないか。下げられないルールの引き下げと、`reason` / `until` の無い引き下げが無いか |
-| 12 | 動作確認と録画ができる | `app_check` があるときだけ。`doc` の手順どおりに起動し、データを変えない操作（画面を開いて移動するなど）を 10 秒ほど録る。`video: false` なら画面の画像を残す。映っている内容を確かめ、片付けた後も証拠が残り、`git status` に出ないこと（`commit: true` の場合を除く）を見る |
+| 12 | 動作確認と録画ができる | `app_check` があるときだけ。`/app-check` の手順（手順 1 の承認は下の一覧で得る）で、`doc` のとおりに起動し、「見せ方の一覧」の行き方をたどる。データを変えない操作（画面を開いて移動するなど）を 10 秒ほど録る。`video: false` なら画面の画像を残す。映っている内容を確かめ、片付けた後も証拠が残り、`git status` に出ないこと（`commit: true` の場合を除く）を見る |
 
 - MUST: 7・9・10・12 は、実行するコマンドの一覧を示して承認を得てから実行する。データを作り直すもの、時間のかかるものは、その旨を添える
 - MUST: 12 で使う録画のスクリプトは、PJ に既にあるものか、スクラッチパッドに置いた一時的なものを使う。撮った動画はユーザーに見せ、見やすさを確かめてもらう
