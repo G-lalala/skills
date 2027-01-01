@@ -128,6 +128,7 @@ ffmpeg -y -i <名前>.webm -c:v libx264 -pix_fmt yuv420p -movflags +faststart <�
 ffmpeg -y -i <名前>.mp4 -vf "fps=1,scale=480:-2,tile=4x6" -frames:v 1 <名前>.png
 ```
 
+- mp4 の中身を確かめたら、変換前の WebM は消してよい
 - Playwright の録画は WebM だけなので、`format: mp4` には `ffmpeg` が要る。無い環境では WebM のまま残し、そのことを報告に書く
 - ファイル名は `<Issue 番号>-<流れ>-<画面の幅>` とする（例: `12-create-item-desktop.mp4`）。PJ に決まりがあれば、それに従う
 
