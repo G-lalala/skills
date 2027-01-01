@@ -14,7 +14,7 @@ npm への公開はしない。
 
 ```bash
 # issue-base
-npx skills add G-lalala/skills -a claude-code --skill base-setup app-check bug-fix commit issue-create pr-create products-doc-manage spec-analyze task-plan
+npx skills add G-lalala/skills -a claude-code --skill base-setup app-check bug-fix bug-hunt commit issue-create pr-create products-doc-manage spec-analyze task-plan
 
 # estimate-phase
 npx skills add G-lalala/skills -a claude-code --skill commit-docs create-customer-dir mockup-builder spec-analyzer
@@ -65,6 +65,15 @@ git diff .claude/skills   # 変わった内容を確認してコミットする
 - 後から見直すときは `/base-setup app_check` を実行する
 - `/task-plan` が動画の要る変更にだけ台本を書き、`/pr-create` が push の前に台本どおり操作して録画する。台本が無ければ録画しない
 - 途中で確かめたいときは `/app-check` を実行する。手順はどの PJ でも同じで、起動の方法などの違いは PJ のドキュメントから読む
+
+## push 前のバグ探し
+
+`/pr-create` は push の前に `/bug-hunt` を行う。実装とは別のエージェントが変更を壊しにいき、もう一度実行しても再現した不具合だけを報告する。
+
+- 見つかっても自動では直さない。直すか、このまま進めるかを選ぶ
+- ドキュメントだけの変更では行わない。その場で断ることもできる
+- 途中で確かめたいときは `/bug-hunt` を実行する
+- PJ で使わない場合は、`.claude/issue-base/extensions/pr-create.md` に「省略: 「バグ探し」」と理由を書く
 
 ## ドキュメントの更新
 

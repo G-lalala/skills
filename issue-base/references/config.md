@@ -28,7 +28,7 @@
 | キー | 用途 | 使うスキル | 自動検出 |
 |------|------|-----------|---------|
 | `repo` | 対象リポジトリ `owner/name` | 全て | `gh repo view --json nameWithOwner -q .nameWithOwner` |
-| `base_branch` | PR のベース / 作業ブランチの起点 | commit, pr-create, task-plan, bug-fix | `gh repo view --json defaultBranchRef -q .defaultBranchRef.name` |
+| `base_branch` | PR のベース / 作業ブランチの起点 | commit, pr-create, task-plan, bug-fix, bug-hunt | `gh repo view --json defaultBranchRef -q .defaultBranchRef.name` |
 | `merge_strategy` | `squash` / `merge` / `rebase` | commit, pr-create | 下記「マージ戦略の検出」 |
 | `project.owner` | Projects の owner | issue-create | `repo` の owner 部分 |
 | `project.number` | Projects の番号 | issue-create | `gh project list --owner <owner> --format json` |
@@ -43,7 +43,7 @@
 | `follow_ups` | 追従ルール（`follow-ups.md`） | commit, task-plan, pr-create | 自動検出しない |
 | `labels` | タイトル種別 → ラベルの対応 | issue-create | `gh label list` と突き合わせ |
 | `branch_types` | ブランチ名の `<type>` 候補 | commit, pr-create, task-plan, bug-fix | 既定値（下記） |
-| `verify.lint` / `.test` / `.build` | 検証コマンド | pr-create, bug-fix | 下記「検証コマンドの検出」 |
+| `verify.lint` / `.test` / `.build` | 検証コマンド | pr-create, bug-fix, bug-hunt | 下記「検証コマンドの検出」 |
 | `verify.integration` | インテグレーションテスト（本物の DB などを使うテスト）の検証コマンド | pr-create | 自動検出しない（設定にあるときだけ実行する） |
 | `verify.e2e` | E2E の検証コマンド | pr-create | 自動検出しない（設定にあるときだけ実行する） |
 | `verify.<任意の名前>` | PJ 独自の検証 | pr-create | 同上 |

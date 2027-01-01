@@ -1,6 +1,6 @@
 ---
 name: bug-fix
-description: Fixes a bug from a GitHub issue by reproducing it, proving the root cause with runtime evidence, writing a failing test, making the smallest fix, and confirming the original reproduction no longer fails, then records the evidence in the issue. Triggers when the user asks to fix a bug or investigate why something is broken, "不具合を直して", "バグを直して", "原因を調べて直して", or invokes /bug-fix. Not for new features, performance tuning, or diagnosing a live production process.
+description: Fixes a bug from a GitHub issue by reproducing it, proving the root cause with runtime evidence, writing a failing test, making the smallest fix, and confirming the original reproduction no longer fails, then records the evidence in the issue. Triggers when the user asks to fix a bug or investigate why something is broken, "不具合を直して", "バグを直して", "原因を調べて直して", or invokes /bug-fix. Not for hunting unknown bugs in a change (use /bug-hunt), new features, performance tuning, or diagnosing a live production process.
 ---
 
 # Bug Fix
