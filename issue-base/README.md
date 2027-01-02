@@ -41,6 +41,7 @@ issue-base/
     issue-sections.md          #   Issue 本文のセクション契約・タイトル規則・EARS
     security-review.md         #   セキュリティレビューの行い方（/commit と /pr-create）
     impact.md                  #   差分の外への影響と、安全の根拠の確かめ方（/pr-create）
+    screen-hunt.md             #   画面を操作するバグ探しの手順（/bug-hunt）
     gh-conventions.md          #   gh 操作・承認フロー・質問の作法・共通エラー
 
   assets/                      # 対象リポジトリに配置する雛形
