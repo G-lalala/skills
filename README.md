@@ -31,12 +31,11 @@ npx skills add G-lalala/skills -a claude-code --skill commit-docs create-custome
 ```bash
 npx skills check          # 更新と、手元での直接編集が無いか調べる
 npx skills update -p      # この PJ のスキルを更新する
-git diff .claude/skills/base-setup/CHANGELOG.md   # 増えた版の「やること」を見る
 git diff .claude/skills   # 変わった内容を確認してコミットする
 ```
 
-**更新しただけでは効かないものがある。** lint の設定や新しいスキルなど、更新した後に実行することは [更新履歴](issue-base/base-setup/CHANGELOG.md) に版ごとに書いてある。
-1.8 以前から更新したときは、最初の `git diff` には何も出ない。[今の版の調べ方](issue-base/base-setup/CHANGELOG.md#今の版を調べる) に従う。
+**続けて、Claude Code で引数なしの `/base-setup` を実行する。** lint の設定や新しいスキルなど、更新しただけでは効かないものがある。
+`/base-setup` が [更新履歴](issue-base/base-setup/CHANGELOG.md) と PJ の状態を照らし合わせ、まだのものだけを示して、行うかを聞く。見るだけなら `/base-setup --check`。
 
 新しいスキルは `npx skills update -p` では入らない。更新履歴にある `npx skills add` のコマンドで入れる。
 `npx skills update -p --discover` でも入るが、使っていないスキル群（`estimate-phase` など）もすべて入る。
@@ -123,5 +122,5 @@ git diff .claude/skills   # 変わった内容を確認してコミットする
 - 1 つの PR につき 1 つの版にし、一番上の版に 0.1 を足した番号にする（1.9 の次は 1.10）。ほかの PR が先に同じ番号でマージされたら、後からマージする側が番号を 1 つ進める
 - 「一覧」に 1 行と、詳細の節を足す。「コミット」は 1.8 以前を調べるためのものなので `—` でよい
 - 導入済みの PJ の立場で書く。「更新すると変わること」には、何もしなくても変わる動作を、「やること」には、対象・実行するコマンド・行わないとどうなるかを書く
-- 「やること」がある版には、済んだことを見分ける方法（「できたか確かめる」）も書く
+- 「やること」がある版には、済んだことを見分ける方法（「できたか確かめる」）も書く。`/base-setup` がこれで判定するので、PJ のファイルを見て分かる形にする
 - 設定・雛形・lint・フック・CI・新しいスキルは、更新しただけでは PJ に入らない。必ず「やること」に書く

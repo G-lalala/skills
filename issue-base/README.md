@@ -105,6 +105,7 @@ Issue テンプレートが無いリポジトリでは、`/issue-create` の初�
 | `testing` | 無し（ルールを適用しない）。`/base-setup` が標準のルールで書く |
 | `app_check` | 無し（ルールを適用しない）。画面のある PJ で `/base-setup` が書く |
 | `follow_ups` | 無し |
+| `changelog_skip` | 無し（更新後にやることのうち、まだのものをすべて知らせる） |
 | `spec.risk_assessment` | `false` |
 | `diagrams.architecture` | 無し |
 | `language` | `ja` |
