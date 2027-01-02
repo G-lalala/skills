@@ -1,13 +1,13 @@
 ---
 name: base-setup
-description: Guides the first-time setup of the issue-base skills in a repository by detecting what it can, asking for the rest one question at a time, writing the config and project extensions, installing the standard testing and app-check rules, and running the configured checks to prove the setup works. Triggers when the user asks to set up or reconfigure these skills, "スキルのセットアップをして", "初期設定をして", "テストのルールを入れて", "動画の撮り方を決めて", "設定が動くか確認して", or invokes /base-setup.
+description: Guides the first-time setup of the issue-base skills in a repository by detecting what it can, asking for the rest one question at a time, writing the config and project extensions, installing the standard testing and app-check rules, and running the configured checks to prove the setup works. After the skills are updated, compares the changelog with the repository and lists what still needs to be done. Triggers when the user asks to set up or reconfigure these skills, "スキルのセットアップをして", "初期設定をして", "テストのルールを入れて", "動画の撮り方を決めて", "設定が動くか確認して", "スキルを更新した後にやることを教えて", or invokes /base-setup.
 ---
 
 # Base Setup
 
 `issue-base` のスキル群を使うための初期設定を、**調べられることは調べ、残りだけを質問しながら** 埋めるスキル。
 設定ファイルを書いて終わりにせず、設定したコマンドと GitHub の操作が実際に動くことを確かめるまでを担当する。
-何度実行してもよい。2 回目以降は、足りない項目と動かない項目だけを扱う。
+何度実行してもよい。2 回目以降は、足りない項目と動かない項目、**スキルの更新で加わったのにまだ取り入れていないもの** だけを扱う。
 
 テストと、動作確認・録画には **標準のルールを用意してあり**、必須のものは理由と期限なしには外せない。PJ ごとの違いは設定で表す。
 
@@ -19,15 +19,16 @@ description: Guides the first-time setup of the issue-base skills in a repositor
 > - [`follow-ups.md`](references/follow-ups.md) — 追従ルールの書き方
 > - [`testing.md`](references/testing.md) — 標準のテストルールと、必須・推奨のレベル
 > - [`app-check.md`](references/app-check.md) — 動作確認と録画の標準ルール（画面のある PJ）
+> - [`CHANGELOG.md`](CHANGELOG.md)（`references/` ではなく、このスキルの直下） — 更新履歴。版ごとの「やること」
 > - 必要になったときだけ: [`docs-targets.md`](references/docs-targets.md) / [`risk-assessment.md`](references/risk-assessment.md) / [`architecture-diagram.md`](references/architecture-diagram.md)
 >
 > これらが読めない場合は、インストールが壊れている。README の導入コマンドで入れ直すよう案内して中断する。
 
 ## 起動方法
 
-- `/base-setup` — 初期設定を最初から最後まで行う。設定が既にあれば、足りないところだけ聞く
+- `/base-setup` — 初期設定を最初から最後まで行う。設定が既にあれば、足りないところと、更新履歴の「やること」でまだのものだけ聞く
 - `/base-setup <項目>` — その項目だけを見直す（例: `testing`、`app_check`、`verify`、`gate`、`project`、`docs`）
-- `/base-setup --check` — 何も書き換えず、手順 1 と手順 5 の確認だけを行う
+- `/base-setup --check` — 何も書き換えず、手順 1、手順 2 の「更新履歴との照合」、手順 5 の確認だけを行う
 - 「スキルのセットアップをして」「設定が動くか確認して」など自然言語での依頼
 
 ---
@@ -45,7 +46,7 @@ description: Guides the first-time setup of the issue-base skills in a repositor
 | git リポジトリのルートで、`origin` が GitHub を向いている | `git rev-parse --show-toplevel` / `git remote -v` | ルートへの移動、または remote の設定を案内する |
 | `gh` が使える | `gh auth status` | `gh auth login` を案内する |
 | リポジトリを読める | `gh repo view --json nameWithOwner,defaultBranchRef,viewerPermission` | アカウントと権限の確認を案内する |
-| スキルが揃っている | `.claude/skills/` に `issue-create` `spec-analyze` `task-plan` `bug-fix` `bug-hunt` `app-check` `commit` `products-doc-manage` `pr-create` があり、それぞれに `references/` がある | README の導入コマンドを案内する |
+| スキルが揃っている | `.claude/skills/` に `issue-create` `spec-analyze` `task-plan` `bug-fix` `bug-hunt` `app-check` `commit` `products-doc-manage` `pr-create` があり、それぞれに `references/` がある。入れないと決めて `changelog_skip` か拡張の「省略」に書いたものは除く | README の導入コマンドを案内する |
 | 以前の配置が残っていない | `.claude/skills/references/`・`.claude/skills/assets/`（今は各スキルの中に入る） | PJ 固有の内容が無いか確かめ、承認を得て消す |
 | 作業ツリーに無関係な変更が無い | `git status --short` | 一覧を示し、このまま進めてよいか確認する |
 
@@ -80,6 +81,37 @@ description: Guides the first-time setup of the issue-base skills in a repositor
 
 - MUST: 既に設定にある値は変えない。実態と食い違う場合だけ、両方を示して質問する
 - MUST: 確信のある項目は表の確認 1 回で済ませ、1 項目ずつ聞かない
+
+#### 更新履歴との照合
+
+スキルを更新しても、lint の設定や新しいスキルは PJ に入らない。引数なしの `/base-setup` と `--check` では、必ず [`CHANGELOG.md`](CHANGELOG.md) の全文を読み、**すべての版** の「やること」を古い版から順に PJ の今の状態と照らし合わせる。
+`.claude/issue-base.yml` がまだ無い初回は、手順 3 の質問で同じ内容を扱うので行わない。
+
+| 判定 | 条件 |
+|------|------|
+| 済み | 「できたか確かめる」の状態になっている。根拠（ファイルと行）を示せる |
+| 対象外 | 「対象」に当てはまらない（画面の無い PJ など） |
+| 見送り | 設定の `changelog_skip` にある。または、使わないと決めた記録がほかにある（`app_check: false`、`gate: false`、理由と期限のある `testing.rules` の引き下げ、拡張の「省略」） |
+| 任意 | 「任意」と書かれていて、まだ入れていない |
+| **まだ** | 上のどれでもない。判断できないときも「まだ」とし、分からない点を書く |
+
+「まだ」と「任意」を、次の表で示す。ほかは件数だけでよい。「まだ」が無ければ「更新後にやること: なし」と書く。
+
+```
+更新後にやること（スキルの版: 1.9）
+
+| 版 | 判定 | やること | 行わないと |
+|----|------|---------|-----------|
+| 1.7 | まだ | 静的検査を入れる（`/base-setup testing`） | スキルを使わない変更で違反が止まらない |
+```
+
+- MUST: 前に更新した版や、前回の実行を理由に、古い版を飛ばさない。済んだかどうかは PJ の今の状態だけで決める
+- MUST: 確かめる方法がファイルの書き換えやコマンドの実行を伴うとき（`.only` を書いて lint を落とすなど）は、ここでは行わず、設定とファイルを読んで判定する
+- MUST: `--check` では表を示すだけにし、質問も書き込みもしない
+- 引数なしでは、「まだ」を手順 3 の当てはまる段階で 1 つずつ聞く（既にその段階で聞くものと重ねない）。選択肢は次の 3 つ
+  - `今、行う` — 手順 4 で入れる。スキルの追加など、ユーザーが実行するコマンドは示して待つ
+  - `後で行う` — 何も書かず、報告に残す。次の実行でまた知らせる
+  - `この PJ では行わない` — 理由を聞き、`changelog_skip` に書く（`references/config.md`「更新後にやることの見送り」）。`testing`・`app_check`・`gate` のように、使わないことを書く場所が既にあるものは、そちらに書く
 
 ### 3. 質問
 
@@ -293,10 +325,11 @@ description: Guides the first-time setup of the issue-base skills in a repositor
 | 設定ファイル | 成功 | |
 | verify.e2e | 未実施 | Docker が起動していない |
 
+更新後にやること: <まだのもの。無ければ「なし」>
 後で決める項目: <あれば>
 ```
 
-- MUST: 失敗・未実施・警告・未設定が 1 つでもあれば「一部未完了」とし、完了させるために必要な操作を書く
+- MUST: 失敗・未実施・警告・未設定か、更新履歴の「まだ」が 1 つでもあれば「一部未完了」とし、完了させるために必要な操作を書く
 - 次の順で案内する
   1. `/commit` で設定をコミットする（`.claude/` と `skills-lock.json`。変えた場合は `CLAUDE.md`、置いた場合は Issue テンプレートも）
   2. プロダクトドキュメントを使うが、まだ無い場合は `/products-doc-manage --init`

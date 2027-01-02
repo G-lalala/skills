@@ -34,7 +34,11 @@ npx skills update -p      # この PJ のスキルを更新する
 git diff .claude/skills   # 変わった内容を確認してコミットする
 ```
 
-スキルが増えたときは `npx skills update -p --discover` で新しいものも入る。
+**続けて、Claude Code で引数なしの `/base-setup` を実行する。** lint の設定や新しいスキルなど、更新しただけでは効かないものがある。
+`/base-setup` が [更新履歴](issue-base/base-setup/CHANGELOG.md) と PJ の状態を照らし合わせ、まだのものだけを示して、行うかを聞く。見るだけなら `/base-setup --check`。
+
+新しいスキルは `npx skills update -p` では入らない。更新履歴にある `npx skills add` のコマンドで入れる。
+`npx skills update -p --discover` でも入るが、使っていないスキル群（`estimate-phase` など）もすべて入る。
 
 ## PJ ごとの変更
 
@@ -111,3 +115,12 @@ git diff .claude/skills   # 変わった内容を確認してコミットする
 - 設定項目を足すときは、未設定なら今までどおり動くようにする
 - `issue-base/<スキル名>/references` と `assets` は、共通の `issue-base/references` と `issue-base/assets` へのシンボリックリンク。共通側だけを編集する。導入時には実体がコピーされる
 - `develop` に入れた変更が、次の `npx skills update` で各 PJ に届く
+- `issue-base` のスキルの動作・ルール・雛形・設定項目を変えたら、**同じ PR で [更新履歴](issue-base/base-setup/CHANGELOG.md) に版を足す**。誤字や言い回しだけの変更では足さない
+
+### 更新履歴の書き方
+
+- 1 つの PR につき 1 つの版にし、一番上の版に 0.1 を足した番号にする（1.9 の次は 1.10）。ほかの PR が先に同じ番号でマージされたら、後からマージする側が番号を 1 つ進める
+- 「一覧」に 1 行と、詳細の節を足す。「コミット」は 1.8 以前を調べるためのものなので `—` でよい
+- 導入済みの PJ の立場で書く。「更新すると変わること」には、何もしなくても変わる動作を、「やること」には、対象・実行するコマンド・行わないとどうなるかを書く
+- 「やること」がある版には、済んだことを見分ける方法（「できたか確かめる」）も書く。`/base-setup` がこれで判定するので、PJ のファイルを見て分かる形にする
+- 設定・雛形・lint・フック・CI・新しいスキルは、更新しただけでは PJ に入らない。必ず「やること」に書く
