@@ -24,6 +24,7 @@ jobs:
           node-version-file: package.json
           cache: npm
       - run: npm ci
+      # テストを弱める書き方もここで止まる（eslint.testing.mjs）
       - run: npm run lint
       - run: npm run typecheck
 

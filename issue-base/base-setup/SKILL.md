@@ -176,11 +176,14 @@ description: Guides the first-time setup of the issue-base skills in a repositor
 |-----------|-----------|------|
 | `coverage`・`unit-without-env`・`isolated-db`・`integration-for-db` | ユニットとインテグレーションを分けたテストの設定と、カバレッジの下限 | [`vitest.config.mts`](templates/vitest.config.mts) |
 | `e2e-main-flows`・`no-hidden-failures`・`mobile-viewport` | E2E の設定 | [`playwright.config.ts`](templates/playwright.config.ts) |
+| `behavior-tests`・`boundary-mocks`・`no-hidden-failures`・`no-test-gaming` のうち、機械で見分けられるもの | 静的検査の設定。`BOUNDARIES` をテストのドキュメントの境界と同じにする | [`eslint.testing.mjs`](templates/eslint.testing.mjs) |
 | `ci-gate`・`unit-without-env` | CI。test ジョブには環境変数を渡さない | [`ci.yml`](templates/ci.yml) |
 | `boundary-mocks`・`coverage-map`・`spec-expectations`・`no-test-gaming` | テストのドキュメント。境界の一覧を実際のコードから埋め、「AI がテストを書くとき」を載せる | [`testing.md`](templates/testing.md) |
 
 - MUST: 既にある設定は置き換えず、足りない部分だけを足す。パス・パッケージ管理の道具・Node.js の版・ベースブランチは PJ に合わせる
 - MUST: `verify` と CI が実行するテストのコマンドで、カバレッジの下限が判定されるようにする（下限を設定に書いただけでは、判定されない道具がある）
+- MUST: 静的検査を入れたら、`.only`・境界でない自前のモジュールの `vi.mock`・アプリのコードでの `NODE_ENV === "test"` を 1 つずつ一時的に書き、`verify.lint` が失敗することを確かめてから消す。PJ に `no-restricted-syntax` が既にあれば、片方が効かなくなるので 1 つにまとめる
+- MUST: 静的検査で既存の違反が出たら、件数と内容を示し、直すか、今ある分だけを記録して通すか（ESLint 9.24 以降は `eslint --suppress-all` で `eslint-suppressions.json` に残る）を聞く。新しい違反は止まる。ルールを消して通さない
 - MUST: 使わない層の設定は入れない。DB を使わない PJ にインテグレーションテストの設定を置かない
 - MUST: 入れるパッケージと変更するファイルを先に示し、承認を得る。版は、入れる時点の安定版を確認して決める
 - MUST: 入れた層ごとに、**実際のコードを確かめるテストを 1 件** 書く。`references/testing.md`「良いテストの基準」を満たし、必ず成功するだけのテストにしない
