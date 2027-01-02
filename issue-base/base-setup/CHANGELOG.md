@@ -59,7 +59,7 @@ git show HEAD:skills-lock.json | grep -A 1 '"base-setup"'
 
 ## 1.11
 
-2027-01-02 / [#26](https://github.com/G-lalala/skills/pull/26)
+2027-01-02 / [#27](https://github.com/G-lalala/skills/pull/27)
 
 **更新すると変わること**
 
