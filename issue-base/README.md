@@ -32,6 +32,7 @@ issue-base/
     docs-targets.md            #   更新するドキュメントの一覧と、作るスキル・更新の条件
     follow-ups.md              #   追従ルール（あるファイルを変えたら別のファイルも変える）
     testing.md                 #   標準のテストルール（必須・推奨のレベル）
+    refactoring.md             #   構造だけを変える変更の計画（/task-plan）
     app-check.md               #   動作確認と録画の標準ルール（設定で有効にする）
     design-options.md          #   試して決める手順と、設計案の比べ方（/task-plan）
     risk-assessment.md         #   仕様確定前のリスク評価（設定で有効にする）

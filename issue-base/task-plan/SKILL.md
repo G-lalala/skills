@@ -18,6 +18,7 @@ GitHub Issue の `# spec-analyze で記載` 配下の仕様を分析し、技術
 > - [`gh-conventions.md`](references/gh-conventions.md) — `gh` 操作・承認フロー・質問の作法・共通エラー
 > - [`issue-sections.md`](references/issue-sections.md) — セクション契約・記載するセクション一覧
 > - [`branch.md`](references/branch.md) — ブランチ命名規則・マージ済み判定
+> - [`refactoring.md`](references/refactoring.md) — 構造だけを変える変更の計画（当てはまるときだけ）
 > - [`app-check.md`](references/app-check.md) — 録画の台本の書き方（設定に `app_check` があるときだけ）
 > - [`design-options.md`](references/design-options.md) — 試して決める手順と、設計案の比べ方（手順 5 で当てはまるときだけ）
 >
@@ -293,6 +294,13 @@ gh issue edit <番号> --body-file <本文を書き出した一時ファイル>
 - 変更する部分ごとに、ユニット・インテグレーション・E2E のどの層で何を確かめるか（下の層で確かめられることは下の層で）
 - 確かめることは、関数名ではなく、入力や操作と見える結果で書く
 - 設定に `testing` がある場合は、`references/testing.md`「`/task-plan` での扱い」に従う
+
+### 構造の変更
+
+動作を変えずに作りだけを変える変更（分割・移動・改名・統合・作り直し・不要なコードの削除）を含むときは、`references/refactoring.md` に従って計画する。
+
+- MUST: 今の動作をテストで固定するタスクを最初に置き、不要なコードの削除 → 構造の変更 → 前後の動作の確認の順にする
+- MUST: 機能の追加や不具合の修正が混ざっていれば、Issue を分けることを提案する
 
 ### 手動確認
 
