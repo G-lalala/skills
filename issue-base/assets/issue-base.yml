@@ -71,6 +71,16 @@
 #     run: npm run e2e
 #     paths: [src/**, e2e/**]   # 一致する変更があるときだけ実行する
 
+# --- push の関門 ---------------------------------------------------------
+# 検証とレビューを通した記録が無い Claude からの push を、git のフックで止める（references/config.md「push の関門」）
+# スクリプトとフックは /base-setup gate が入れる。使わない場合は gate: false
+# gate:
+#   run: ./scripts/push-gate.sh run
+#   skip: ./scripts/push-gate.sh skip
+#   review: ./scripts/push-gate.sh review
+#   review_staged: ./scripts/push-gate.sh review --staged
+#   check: ./scripts/push-gate.sh check
+
 # --- テストルール -------------------------------------------------------
 # 標準のテストルールを適用する（references/testing.md）。/base-setup が PJ に合わせて書く
 # testing:

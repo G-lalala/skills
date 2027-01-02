@@ -47,6 +47,7 @@
 | `verify.integration` | インテグレーションテスト（本物の DB などを使うテスト）の検証コマンド | pr-create | 自動検出しない（設定にあるときだけ実行する） |
 | `verify.e2e` | E2E の検証コマンド | pr-create | 自動検出しない（設定にあるときだけ実行する） |
 | `verify.<任意の名前>` | PJ 独自の検証 | pr-create | 同上 |
+| `gate` | push の関門。検証とレビューを通した記録を残すコマンド（下記「push の関門」） | base-setup, commit, pr-create | 自動検出しない。無いか `false` なら記録しない |
 | `language` | 対話・記述の言語 | 全て | 既定 `ja` |
 
 ### 雛形
@@ -162,6 +163,24 @@ verify:
 
 - `paths` は `git diff --name-only origin/<base>...HEAD` の結果と突き合わせる
 - MUST: 対象外にした検証は、理由とともに報告する
+
+### push の関門
+
+検証とセキュリティレビューを通した記録を残すコマンドを `gate` に書く。記録が無い Claude からの push は、PJ の git の pre-push フックが止める。
+フックと記録のスクリプトは `/base-setup gate` が入れる。
+
+```yaml
+gate:
+  run: ./scripts/push-gate.sh run                        # 後ろに <名前> '<コマンド>' を付ける
+  skip: ./scripts/push-gate.sh skip                      # 後ろに <名前> '<理由>' を付ける
+  review: ./scripts/push-gate.sh review                  # ブランチの差分全体をレビューした後
+  review_staged: ./scripts/push-gate.sh review --staged  # /commit のレビューの後
+  check: ./scripts/push-gate.sh check                    # 記録がそろっているか
+```
+
+- 書いてあるキーだけを使う。検証をまとめて実行して記録する仕組みが PJ にあれば、`run`・`skip` の代わりに `verify: <コマンド>` を書く
+- 雛形のスクリプトは、`verify` に書かれた名前がすべて記録されているかを見る。`gate` を使う PJ では、検証コマンドを自動検出に任せず `verify` に書く
+- MUST: 記録は、実際に行って通ったものだけに残す
 
 ### Projects の検出
 
