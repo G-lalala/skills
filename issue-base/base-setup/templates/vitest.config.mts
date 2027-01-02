@@ -9,6 +9,10 @@ const TEST_DATABASE_URL = "postgresql://app:app@localhost:5432/app_test";
 
 export default defineConfig({
   test: {
+    // 1 件も確かめずに終わったテスト、.only の残り、再試行での成功を失敗にする
+    expect: { requireAssertions: true },
+    allowOnly: false,
+    retry: 0,
     projects: [
       {
         extends: true,
