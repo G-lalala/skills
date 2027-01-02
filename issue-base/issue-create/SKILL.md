@@ -51,12 +51,12 @@ description: Creates a GitHub issue in the current repository from a feature des
 ### 1. 内容のヒアリング
 
 - 引数や会話で機能内容が既に伝えられている場合は、そのまま次のステップへ進む
+- SHOULD: 同じ内容の Issue が無いか、`gh issue list` で確認する
 - 情報が足りない場合のみ、以下を **1つずつ** 質問する:
   - この機能で解決したい課題（なぜ必要か）
   - 誰が使う機能か
   - やること / やらないこと（スコープの線引き）
 - 不具合の場合は、代わりに症状・本来の動作・起きる操作と環境を聞き、`## 背景・課題` に書く。原因の推測は書かない
-- MUST: 質問は 1 つずつ。一度に複数聞かない
 - NEVER: 仕様の詳細（EARS、入出力、画面設計、AC など）をここで詰めない。それは `/spec-analyze` の役割
 
 ### 2. タイトルと概要のドラフト
@@ -118,10 +118,6 @@ gh issue create \
 gh project item-add <project.number> --owner <project.owner> --url <作成された Issue の URL>
 ```
 
-- MUST: `gh` に `--repo` を付けない（`references/gh-conventions.md`）
-- MUST: 本文は一時ファイル（スクラッチパッド配下）に書き出してから `--body-file` で渡す
-- MUST: Projects への紐づけは `gh project item-add` で行う（作成と紐づけの 2 段階）
-- MUST: Projects の設定が無い場合は手順 6 をスキップする
 - NEVER: `gh issue create --project` を使わない。このフラグは Projects (classic) の API を参照するため、`Projects (classic) is being deprecated` エラーで作成そのものが失敗する
 
 ### 5. 結果の報告
@@ -153,11 +149,4 @@ gh project item-list <project.number> --owner <project.owner> --format json
 
 ## ルール
 
-- MUST: 対象リポジトリ・Projects・テンプレートは **設定または自動検出** で決める（`references/config.md`）
-- MUST: 作成前に必ずユーザーの承認を得る
 - MUST: 1 つの Issue には 1 つの機能。複数機能をまとめて依頼された場合は分割を提案する
-- MUST: 担当は `## 概要` / `## 背景・課題` / `## スコープ` のみ。それ以降はテンプレートのまま残す（`references/issue-sections.md`）
-- SHOULD: 既存 Issue と重複していないか `gh issue list` で確認してから作成する
-- NEVER: リポジトリ名・プロジェクト名をスキル本文にハードコードしない
-- NEVER: ユーザーが言っていない仕様を概要に書かない
-- NEVER: 承認前に Issue を作成しない

@@ -268,7 +268,7 @@ description: Guides the first-time setup of the issue-base skills in a repositor
 
 ### 5. 動作テスト
 
-設定が実際に使えることを確かめる。結果は **成功 / 失敗 / 未実施（理由）** で記録する（13 は「警告」、14 は「未設定」も使う）。
+設定が実際に使えることを確かめる。結果は **成功 / 失敗 / 未実施（理由）** で記録する（13 は「警告」、14 は「未設定」も使う）。実行していない確認を「成功」と書かない。
 
 | # | 確認すること | 方法 |
 |---|-------------|------|
@@ -341,9 +341,5 @@ description: Guides the first-time setup of the issue-base skills in a repositor
 
 ## ルール
 
-- MUST: 調べれば分かることを質問しない。質問は 1 つずつ行う
-- MUST: 書き込み・コマンドの実行・GitHub への変更の前に、内容を示して承認を得る
-- MUST: 実行していない確認を「成功」と書かない
-- MUST: PJ 固有の内容は `.claude/issue-base.yml` か `.claude/issue-base/extensions/` に書く
 - NEVER: 既存の設定値やコメントを、確認なしに変える・消す
 - NEVER: コミットや push をこのスキルの中で行わない
