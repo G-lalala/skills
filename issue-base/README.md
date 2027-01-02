@@ -100,6 +100,7 @@ Issue テンプレートが無いリポジトリでは、`/issue-create` の初�
 | `branch_types` | `feature` / `fix` / `docs` / `refactor` / `chore` / `test` / `ci` |
 | `docs_timing` | `before_push`。`before_commit` も選べる |
 | `verify.*` | `lint` / `test` / `build` は `package.json` / `Makefile` 等から検出（実行前に確認）。それ以外は書いたときだけ実行 |
+| `gate` | 無し（push を止めない）。`/base-setup gate` が書く |
 | `testing` | 無し（ルールを適用しない）。`/base-setup` が標準のルールで書く |
 | `app_check` | 無し（ルールを適用しない）。画面のある PJ で `/base-setup` が書く |
 | `follow_ups` | 無し |

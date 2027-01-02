@@ -45,6 +45,7 @@ description: Selects files modified in the current session, runs /security-revie
 | `branch_types` | ブランチ名の `<type>` 候補 | `references/branch.md` の既定値 |
 | `docs_timing` と、`docs_index` / `docs_root` / `testing.doc` / `app_check.doc` / `diagrams.architecture` | コミット前にドキュメント反映を確認するか | `before_push`（コミット時は確認しない） |
 | `follow_ups` | 追従ルール | 何もしない |
+| `gate.review_staged` | レビューを通した記録を残す | 記録しない |
 
 ### 1. セッション操作ファイルの特定
 
@@ -155,7 +156,9 @@ description: Selects files modified in the current session, runs /security-revie
 
 #### 問題なしの場合
 
-- 「セキュリティレビュー: 問題なし」と表示し、次のステップへ進む
+- 「セキュリティレビュー: 問題なし」と表示する
+- 設定に `gate.review_staged` があれば、対象ファイルをステージしたまま実行して記録する。「記録しません」と出ても失敗ではない（`/pr-create` が差分全体をレビューする）
+- 次のステップへ進む
 
 #### レビューを実行できなかった場合
 

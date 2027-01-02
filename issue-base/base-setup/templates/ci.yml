@@ -1,5 +1,5 @@
-# PR ごとに静的検査・ユニットテスト・ビルドを実行する。
-# ジョブ名（lint / test / build）をマージの必須チェックに設定する。
+# PR ごとに静的検査・ユニットテスト・ビルド・秘密情報のスキャンを実行する。
+# ジョブ名（lint / test / build / secret-scan）をマージの必須チェックに設定する。
 name: CI
 
 on:
@@ -52,3 +52,13 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
+
+  # コミット前のフックを通らなかった変更を、マージの前に見つける（secret-scan.sh を入れた PJ だけ）
+  secret-scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # PR の途中のコミットも調べる
+      - run: ./scripts/secret-scan.sh pr

@@ -1,0 +1,20 @@
+# 秘密情報のスキャン（scripts/secret-scan.sh）の設定。リポジトリのルートに .gitleaks.toml として置く。
+# gitleaks の既定の規則を使い、PJ で見つけたいもの（個人情報の形式、社内の識別子など）は [[rules]] で足す。
+
+[extend]
+useDefault = true
+
+# 例: メールアドレス。ダミー値は example.com などの予約ドメインにそろえる
+# [[rules]]
+# id = "email"
+# description = "メールアドレス"
+# regex = '''(?i)\b[a-z0-9._%+-]+@[a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,}\b'''
+# keywords = ["@"]
+# [[rules.allowlists]]
+# description = "予約ドメイン"
+# regexes = ['''(?i)@(?:[a-z0-9-]+\.)*example\.(?:com|org|net|jp)$''']
+
+# 誤検知の除外。範囲を狭くし、理由を description に書く
+# [[allowlists]]
+# description = "公開されているテスト用の鍵"
+# paths = ['''^test/fixtures/public-key\.pem$''']
