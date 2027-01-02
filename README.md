@@ -143,6 +143,8 @@ git diff .claude/skills   # 変わった内容を確認してコミットする
 - PJ の名前・顧客名・リポジトリ名を書かない。**このリポジトリは公開されている**
 - 複数の PJ で使える変更だけを入れる。1 つの PJ だけの事情は、その PJ の拡張に書く
 - 設定項目を足すときは、未設定なら今までどおり動くようにする
+- 同じ指示を 2 か所に書かない。ある手順でだけ効く指示はその手順に、複数のスキルで同じ指示は `references/` に、どの手順にも収まらない禁止事項だけを末尾の「ルール」に書く。承認や force push の禁止など安全に関わる指示は、共通仕様にあっても SKILL.md に 1 回は書く
+- 変更したら `python3 scripts/check-skills.py` を実行する（参照先の無い見出し・リポジトリ名の直接書き・同じ指示の繰り返しを見つける。PR では CI も実行する）
 - `issue-base/<スキル名>/references` と `assets` は、共通の `issue-base/references` と `issue-base/assets` へのシンボリックリンク。共通側だけを編集する。導入時には実体がコピーされる
 - `develop` に入れた変更が、次の `npx skills update` で各 PJ に届く
 - `issue-base` のスキルの動作・ルール・雛形・設定項目を変えたら、**同じ PR で [更新履歴](issue-base/base-setup/CHANGELOG.md) に版を足す**。誤字や言い回しだけの変更では足さない

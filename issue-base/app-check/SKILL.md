@@ -31,7 +31,7 @@ description: Runs the app the way a user would, checks the result on screen, and
 ### 0. 拡張・設定・手順の読み込み
 
 `.claude/issue-base/extensions/common.md` と `.claude/issue-base/extensions/app-check.md` があれば先に読み、`references/extensions.md` の優先順位に従う。
-続けて設定の `repo` と `app_check` を解決し、`references/app-check.md` と `app_check.doc` の全文を読む。
+続けて設定の `repo` と `app_check` を解決し、`references/app-check.md` と `app_check.doc` の全文を読む。`must` のルールは必ず守る。
 
 - `app_check` が無いか `false`、または `doc` のファイルが無い場合は、`/base-setup app_check` を案内して中断する。起動の方法や使うユーザーを推測で決めない
 - `doc` が別の手順へリンクしていれば、使う段階の分だけ辿って読む
@@ -117,6 +117,7 @@ Issue があれば `gh issue view <番号> --json number,title,body,url` で本�
 | <操作 → 結果> | 確認できた / 問題あり / 未確認（理由） | <ファイル名> |
 ```
 
+- MUST: 確かめていないことを「確認できた」と書かない
 - 動画は `video.share` の相手に、その場所で見せる。**外に送る・公開の場所に載せるのは、ユーザーが頼んだときだけ** にする
 - `gh` では PR や Issue に動画を添付できない。`share` が PR の場合は、ファイルの場所を示し、PR の画面に貼り付けてもらう。公開リポジトリでは誰でも見られることを添える
 - 手順が古かった場合や、初めて見せた画面がある場合は、直す内容（「見せ方の一覧」への 1 行など）と確かめた結果を示し、`/products-doc-manage app_check` で反映する。このスキルでは `doc` を書き換えない
@@ -126,8 +127,6 @@ Issue があれば `gh issue view <番号> --json number,title,body,url` で本�
 
 ## ルール
 
-- MUST: `references/app-check.md` の `must` のルールを守る
-- MUST: 確かめていないことを「確認できた」と書かない
 - MUST: 確かめた後にコードを変えたら、影響のある流れを確かめ直す。ドキュメントだけの変更なら要らない
 - NEVER: 本番や、ほかの人が使っている環境を操作する
 - NEVER: アプリのコードやドキュメントを直す、コミットする、push する（このスキルの担当外）

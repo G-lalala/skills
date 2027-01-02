@@ -54,23 +54,13 @@ push 前に **base がどれだけ進んだか** と **コンフリクトの有�
 | `follow_ups` | PR 本文に転記するチェックリスト | 転記しない |
 | `docs_index` / `docs_root` / `testing.doc` / `app_check.doc` / `diagrams.architecture` | ドキュメント更新の要否確認 | `references/docs-targets.md` の条件に当てはまらない対象は確認しない |
 
-- MUST: base 追従は **merge**（`git merge origin/<base>`）で行う。push 済みブランチを rebase しない
 - MUST: 解決した `<base>` と検証コマンドを、最初の判定結果と一緒にユーザーへ提示する
 
 ---
 
 ## base ブランチ追従の考え方
 
-このスキルの判断基準。**「他ブランチがマージされた後、rebase せずにマージできるか」への答えは「原則できる」**。
-
-### なぜ rebase が要らないのか
-
-Git のマージは 3-way merge であり、「分岐点」「自分側」「相手側」の 3 点を比較する。
-`<base>` に他ブランチのコミットが積まれても、**その変更と自分の変更が同じ箇所に触れていなければ、Git は自動でマージできる**。
-GitHub の PR も同じ判定をしており、base が進んだだけでは `mergeable` は `false` にならない。
-
-さらに `merge_strategy` が `squash` の場合、`<base>` の履歴は PR 単位で 1 コミットに潰れる。
-「履歴を直線に保つために rebase する」という動機自体が存在しない。
+`<base>` が進んだだけなら、取り込まなくてもマージできる。同じ箇所に触れていなければ、Git も GitHub も自動でマージする。
 
 ### rebase / 取り込みが必要になるのは次の場合だけ
 
@@ -83,18 +73,15 @@ GitHub の PR も同じ判定をしており、base が進んだだけでは `me
 
 ### セマンティックコンフリクトに注意
 
-コンフリクトが無い ＝ **文法的にマージできる** だけで、**動く保証はない**。
-例: `<base>` 側で関数のシグネチャが変わり、自分のブランチでその関数を呼んでいる場合、マージは成功するがビルドは落ちる。
-そのため「コンフリクトなし」でも、`<base>` が進んでいれば **取り込んでテストを回すことを推奨** し、ユーザーに選択させる。
+コンフリクトが無くても、**動く保証はない**（例: `<base>` 側で関数のシグネチャが変わり、自分のブランチがそれを呼んでいる）。
+`<base>` が進んでいれば、**取り込んでテストを回すことを推奨** し、ユーザーに選択させる。
 
 ### なぜ rebase ではなく merge か
 
-- push 済みブランチを rebase すると `--force-with-lease` が必要になる
-- force push は PR のレビューコメントの紐付き先を失わせる
-- 他の人がそのブランチを pull 済みだと壊れる
-- `merge_strategy` が `squash` なら、取り込みのマージコミットは `<base>` の履歴に残らない
+rebase すると force push が要り、PR のレビューコメントの紐付き先と、他の人が pull したブランチを壊す。
+`merge_strategy` が `squash` なら、取り込みのマージコミットも `<base>` の履歴に残らない。
 
-したがって **push 済みブランチに対して rebase / force push は行わない**。
+- NEVER: push 済みブランチを rebase しない。force push しない
 
 ---
 
@@ -137,6 +124,7 @@ gh pr list --head <branch> --state all --json number,state,mergedAt
 
 このスキルに来た時点で `<base>` 上にいるのは **本来ありえない状態**（ブランチは実装着手前か `/commit` 時点で切られているはず）。事故として扱い、`references/branch.md`「`<base>` 上にコミットしてしまった場合のリカバリ」に従って復旧する。
 
+- NEVER: ユーザーの承認なしに `git branch -f` でローカルブランチを巻き戻さない
 - MUST: 再発防止として、実装着手前または `/commit` 時点でブランチを切る運用を案内する
 - ブランチ名は `references/branch.md`「ブランチ命名規則」に従って提案し、承認を得てから作成する
 
@@ -355,7 +343,6 @@ Closes #<番号>
 - <`follow_ups` または CLAUDE.md の追従ルールに該当する変更を含む場合は、そのチェックリストを転記する>
 ```
 
-- MUST: 本文は一時ファイルに書き出し、`--body-file` で渡す。ヒアドキュメントは Markdown のバッククォートやテーブルが壊れやすい
 - MUST: `## やったこと` は `git log --oneline origin/<base>..HEAD` と `git diff --stat origin/<base>...HEAD` の実際の差分から書く。Issue の計画をそのまま写さない
 - MUST: Issue 番号が特定できる場合は `Closes #<番号>` を必ず入れる
   - 例外: 不具合を直さず、原因を調べるためのログなどを足しただけの PR では `Refs #<番号>` とし、Issue を閉じない
@@ -416,30 +403,13 @@ gh pr create \
 
 ---
 
-## ブランチ命名規則
-
-`references/branch.md`「ブランチ命名規則」に従う（`/commit` `/task-plan` と共通）。
-
----
-
 ## エラー対応
 
 共通のエラー対応は `references/gh-conventions.md` を参照する。このスキル固有のものは以下。
 
 | 事象 | 対処 |
 |------|------|
-| 現在のブランチが `<base>`（コミット無し） | ブランチ名を提案し、承認を得てから `git switch -c` する。承認が無ければ中断 |
-| 現在のブランチが `<base>`（コミット済み） | `git switch -c <branch>` → `git branch -f <base> origin/<base>` をセットで提示し、承認を得てから実行する |
-| ローカル `<base>` に移したくないコミットが混ざっている | 自動で巻き戻さず、コミット一覧を提示してユーザーの判断を仰ぐ |
-| 未コミットの変更がある | `/commit` を案内して中断する |
-| `origin/<base>..HEAD` が空 | PR にする差分が無い旨を伝えて中断する |
-| 現在のブランチが既にマージ済み（PR が `MERGED`） | `git switch -c <branch> origin/<base>` → 今回のコミットだけ `git cherry-pick` を提示し、承認を得てから実行する |
-| `git branch --merged` にマージ済みブランチが出てこない | squash / rebase 運用では正常。PR の状態か `git diff origin/<base> HEAD` で判定する |
-| `git merge-tree` が使えない（git < 2.38） | `git merge --no-commit --no-ff origin/<base>` → `git merge --abort` で判定する |
-| push が non-fast-forward で拒否 | `git fetch origin` → `git merge origin/<現在のブランチ>` で取り込む。force push はしない |
 | 同じブランチの PR が既に存在する | `gh pr view` で既存 PR を提示し、新規作成ではなく push のみで更新される旨を伝える。手順 1〜3.8 は省かない |
-| 検証コマンドが特定できない | 検証をスキップし、その旨を PR 本文と報告に明記する。存在しないコマンドを推測で実行しない |
-| push 前の検証が落ちる | 自分の変更由来か `<base>` 取り込み由来かを切り分けて報告し、push せず指示を仰ぐ |
 | コンフリクト解消の判断がつかない | 解消せず `git merge --abort` し、コンフリクト箇所をユーザーに提示して判断を仰ぐ |
 | PR 作成後に base を取り込みたくなった | `git merge origin/<base>` → 手順 3〜3.8 → push。PR は自動で更新される（再作成不要） |
 
@@ -447,30 +417,5 @@ gh pr create \
 
 ## ルール
 
-- MUST: 対象リポジトリ・ベースブランチ・マージ戦略・検証コマンドは **設定または自動検出** で決める（`references/config.md`）
-- MUST: push と `gh pr create` の前に、必ずユーザーの承認を得る
-- MUST: push 前に `git fetch origin <base>` して base 差分を判定する
-- MUST: コンフリクトがある場合のみ取り込みを必須とし、無い場合は取り込みの要否をユーザーに選ばせる
-- MUST: 設定された検証（`verify`）を実行し、すべて通ってから push する
-- MUST: push するコミットがすべてセキュリティレビューを通っていることを確かめる。確かめられなければ、差分全体をレビューしてから push する
-- MUST: 設定に `testing` があれば、`must` のルールを満たしてから push する（`references/testing.md`）
-- MUST: 動作が変わる変更では、push の前に `/bug-hunt` を行う。この変更で生まれた不具合があれば、ユーザーの判断を得るまで push しない
-- MUST: 動作が変わる変更では、大きさに関係なく、push の前に差分の外への影響を確かめる。この変更で壊れるものがあれば、ユーザーの判断を得るまで push しない（`references/impact.md`）
-- MUST: Issue に録画の台本があれば、push の前に操作して録画する。無ければ録画しない（`references/app-check.md`）
-- MUST: base の取り込みは `git merge` で行う
-- MUST: PR 本文は一時ファイルに書き出して `--body-file` で渡す
-- MUST: PR タイトルは Conventional Commits 形式・70 文字以内
-- MUST: 完了報告で PR の URL と、設定のマージ戦略に応じたマージコマンドを提示する
-- SHOULD: 既定は Draft で作成し、CI 通過後に Ready にする
-- SHOULD: Issue との紐付け（`Closes #<番号>`）を入れる
-- NEVER: push 済みブランチを rebase しない
-- NEVER: `--force` / `--force-with-lease` で push しない
-- NEVER: リポジトリ名・ブランチ名・検証コマンドをスキル本文にハードコードしない
-- MUST: `<base>` 上で起動された場合は事故として扱い、リカバリ手順で復旧してから続行する
-- NEVER: `<base>` に直接コミット・push しない
-- NEVER: ユーザーの承認なしに `git branch -f` でローカルブランチを巻き戻さない
-- NEVER: `--no-verify` でフックをスキップしない
 - NEVER: このスキルの中でコミットを作らない（コンフリクト解消のマージコミットを除く）。通常のコミットは `/commit` の担当
-- NEVER: `gh pr merge` を実行しない
-- NEVER: 実行していない検証を「実施済み」として PR 本文に書かない
 - NEVER: Co-Authored-By: Claude などの署名を PR 本文に付けない

@@ -87,8 +87,6 @@ description: Selects files modified in the current session, runs /security-revie
 `AskUserQuestion` の選択肢のうち「このブランチのまま続行」は、このスキルでは
 **「このブランチのままコミット」** として提示する。
 
-- MUST: `<base>` 上で変更を検知したら、コミット前にこの確認を行う
-- MUST: `<base>` 以外でも、マージ済みブランチであれば同様に確認を行う
 - MUST: 作成の起点は `origin/<base>`。`git switch -c` は未コミットの変更を保持したままブランチを移すので、この時点で実行して問題ない
 - NEVER: 確認せずに `<base>` 上でコミットする
 
@@ -97,6 +95,7 @@ description: Selects files modified in the current session, runs /security-revie
 ### 3. コミット対象の選別
 
 - 「セッション操作ファイル」と `git status` で変更ありとなっているファイルの**積集合**をコミット対象とする
+- NEVER: ユーザーが対象外と指定したファイルを含めない
 - セッションで触ったが `git status` に出ない（既にコミット済み等）ファイルは対象外
 - セッションで触っていないが変更がある既存ファイルは原則対象外（ただしユーザーが明示的に含めたい場合に備え、選別結果と一緒に「セッション外の変更ファイル」も別枠で表示する）
 
@@ -142,8 +141,8 @@ description: Selects files modified in the current session, runs /security-revie
 ### 5. セキュリティレビューの実行
 
 1. 対象ファイルをステージングする（複数コミット計画でも、レビューはまとめて1回行うため全対象を一旦ステージ）
-   - `git add <対象ファイルのみ>` で実行（`git add .` や `-A` は使わない）
-2. `references/security-review.md` の手順で、**ステージした差分** をレビューする
+   - `git add <対象ファイルのみ>` で実行（`git add .` / `-A` / `-u` は使わない）
+2. `references/security-review.md` の手順で、**ステージした差分** を、サブエージェントの中でレビューする
 
 ### 6. レビュー結果による分岐
 
@@ -166,7 +165,7 @@ description: Selects files modified in the current session, runs /security-revie
 
 ### 7. ユーザー確認
 
-レビュー通過後、改めてコミット計画を提示し、**`AskUserQuestion` ツールで**ユーザーに承認を求める。
+レビュー通過後、改めてコミット計画を提示し、**`AskUserQuestion` ツールで**ユーザーに承認を求める（使えない環境では `references/gh-conventions.md`「その場で承認を取れない環境」に従う）。
 
 1. まず本文として、各コミットの種別・件名・本文・対象ファイルを一覧表示する
 2. 続けて `AskUserQuestion` を呼ぶ
@@ -259,32 +258,6 @@ description: Selects files modified in the current session, runs /security-revie
 
 ## 出力ルール
 
-- MUST: セッション中に操作したファイルのみを基本対象にする
-- MUST: ベースブランチは **設定または自動検出** で決める（`references/config.md`）
-- MUST: `<base>` 上で変更を検知したら、コミット前に作業ブランチの作成を確認する
-- MUST: `<base>` 以外でも、現在のブランチがマージ済みなら作業ブランチの作成を確認する
-- MUST: マージ済み判定は PR の状態か `git diff origin/<base> HEAD` で行う（`git branch --merged` は squash / rebase 運用で機能しない）
-- MUST: 新しく作るブランチの起点は `origin/<base>` にする（現在の HEAD を起点にしない）
-- MUST: ブランチ名は `references/branch.md` の命名規則に従う（`/pr-create` `/task-plan` と共通）
-- MUST: `follow_ups` に当てはまる変更は、生成物まで同じコミットに含める（`references/follow-ups.md`）
-- MUST: コミット前に必ず `security-review` スキルを実行する（`Agent` ツール経由でサブエージェント内で実行する）
-- MUST: メインエージェントから `Skill({skill: "security-review"})` を直接呼ばない（メイン文脈が上書きされて commit フローに復帰できなくなるため）
-- MUST: `security-review` の結果（指摘内容・サマリ・ラベル）は日本語に翻訳してユーザーに表示する（ファイルパス・行番号・識別子・コード断片はそのまま残す）
-- MUST: セキュリティ問題が検出されたらコミットを実行せず終了する
-- MUST: `git commit` が git フックで失敗したら、フックの出力を表示し、ステージングを解除して終了する（残りのコミットも実行しない）
-- MUST: ステージングは `git add <files>` で対象ファイルだけを明示的に指定する
-- MUST: コミットメッセージは Conventional Commits 形式に従う
-- MUST: コミットメッセージは HEREDOC で渡す
-- MUST: コミット実行前の最終確認は `AskUserQuestion` ツールで行う（プレーンテキストでの問いかけで代替しない）。使えない環境では `references/gh-conventions.md`「その場で承認を取れない環境」に従う
-- MUST: 作業完了時に作成したコミットの一覧を表示する
-- SHOULD: 論理的に意味のある単位で複数コミットに分割する
-- SHOULD: メッセージスタイル（言語・スコープ表記）は直近の `git log` に合わせる
-- NEVER: `git add .` / `git add -A` / `git add -u` を使わない（意図しないファイルが含まれる）
 - NEVER: `--no-verify` でフックをスキップしない
 - NEVER: `--amend` で既存コミットを書き換えない（常に新規コミット）
 - NEVER: Co-Authored-By: Claude などの署名を**付けない**
-- NEVER: ブランチ名・リポジトリ名をスキル本文にハードコードしない
-- NEVER: 確認せずに `<base>` 上でコミットする
-- NEVER: セキュリティ問題があるのにコミットを実行しない
-- NEVER: ユーザーの確認なしにコミットを実行しない
-- NEVER: ユーザーが対象外と指定したファイルを含めない
