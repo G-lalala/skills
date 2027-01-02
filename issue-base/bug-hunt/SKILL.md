@@ -1,6 +1,6 @@
 ---
 name: bug-hunt
-description: Has a separate agent try to break the current branch's change, keeps only the bugs that reproduce when their commands are rerun, and reports them without fixing anything. Triggers when the user asks to hunt for bugs in a change or to try to break it, "変更のバグを探して", "この変更を壊してみて", "push 前にバグが無いか見て", or invokes /bug-hunt. Also used by /pr-create before pushing. Not for fixing a reported bug (use /bug-fix), style or naming review, or security review.
+description: Has a separate agent try to break the current branch's change, including by operating the screens it affects, keeps only the bugs that reproduce when their commands are rerun, and reports them without fixing anything. Triggers when the user asks to hunt for bugs in a change or to try to break it, "変更のバグを探して", "この変更を壊してみて", "push 前にバグが無いか見て", or invokes /bug-hunt. Also used by /pr-create before pushing. Not for fixing a reported bug (use /bug-fix), style or naming review, or security review.
 ---
 
 # Bug Hunt
@@ -12,6 +12,7 @@ description: Has a separate agent try to break the current branch's change, keep
 > **共通仕様**（このスキルの `references/` にある）
 > - [`extensions.md`](references/extensions.md) — PJ ごとの拡張の読み込み（**設定の解決より前に必ず行う**）
 > - [`config.md`](references/config.md) — 設定の読み込みと自動検出
+> - [`screen-hunt.md`](references/screen-hunt.md) — 画面を操作するバグ探し（画面のある変更のときだけ）
 > - [`gh-conventions.md`](references/gh-conventions.md) — `gh` 操作・質問の作法・共通エラー
 >
 > これらが読めない場合は、インストールが壊れている。その旨を伝え、README の導入コマンドで入れ直すよう案内して中断する。
@@ -54,6 +55,8 @@ git status --short
 - MUST: 差分から意図を逆算しない。今の実装がそのまま「正しい動作」になり、不具合を見つけられなくなる
 - MUST: 1〜3 から意図が分からない場合は、ユーザーに確認する
 
+**画面** も操作するかを、`references/screen-hunt.md`「行うかどうか」で決める。行う場合は全文を読み、起動の方法・分け方・始める状態に戻すコマンドを調べておく。
+
 ### 2. 承認を得る
 
 ```
@@ -61,6 +64,7 @@ git status --short
 意図: <まとめ>
 用意: <依存のインストールなど、作業場所で実行するコマンド>
 試す相手: <ユニットテスト / 使い捨ての DB など>
+画面: <操作する画面と、起動のコマンド・ポート / 対象外（理由） / 未実施（理由）>
 ```
 
 `/pr-create` から呼ばれ、そこで承認を得ていれば聞き直さない。
@@ -76,6 +80,7 @@ git worktree add --detach <スクラッチパッド>/bug-hunt HEAD
 - 未コミットの変更も調べる場合は、`git diff --binary HEAD` の結果を worktree で `git apply` し、変更に含める未追跡のファイルをコピーしてから、**worktree の中だけで** `git add -A` する（差分に入り、後から書き換えを見分けられるようにするため）
 - 依存は、worktree の中で PJ の手順どおりに入れる
 - コンテナで動かす PJ では、`docker compose -p bug-hunt ...` のように別のプロジェクト名を付け、開発用のコンテナとデータから分ける。`container_name`・固定のポート・外部のボリュームがあると分けられないので、先に確かめる
+- 画面も操作する場合は、`references/screen-hunt.md`「起動」に従い、worktree からアプリを起動する
 - 用意できなかったものは控え、それが無くても動かせる範囲で続ける
 
 - NEVER: `Agent` ツールの `isolation` で作業場所を作る。既定ではデフォルトブランチから作られ、確かめる変更が入らない
@@ -94,11 +99,13 @@ git worktree add --detach <スクラッチパッド>/bug-hunt HEAD
 仕様の原文: <Issue の仕様・受入基準・やらないこと、関連する ADR の該当箇所>
 動かし方: <テストやスクリプトの実行方法、使ってよい DB やサービス>
 実行済みで成功した検証: <あれば。繰り返さなくてよい>
+画面: <操作する場合だけ書く。URL、操作する画面、使う架空のユーザー、操作の道具、始める状態に戻すコマンド>
+      先に <screen-hunt.md の絶対パス> の「操作の道具」「壊し方」「証拠の残し方」を読み、従う。アプリは起動済みなので、止めたり起動し直したりしない
 
 進め方:
 1. 差分と、変更された処理の呼び出し元・呼び出し先を読み、壊れそうな条件を挙げる
    （境界の値、空・欠損、不正な入力、権限、順序と同時実行、途中の失敗と再実行、既存のデータ、変更していない呼び出し元 など、この変更に関係するもの）
-2. 影響の大きいものから、失敗するテスト・再現スクリプト・コマンドで実際に動かす
+2. 影響の大きいものから、失敗するテスト・再現スクリプト・コマンドで実際に動かす。「画面」があれば、ブラウザでも操作する
 3. 仕様の受入基準も、実装者のテストを信用せずに自分で確かめる
 
 指摘には、次の 5 つをすべて付ける。
@@ -124,7 +131,7 @@ git worktree add --detach <スクラッチパッド>/bug-hunt HEAD
 
 ### 5. もう一度実行して確かめる
 
-指摘を 1 件ずつ、**自分で** 同じコマンドを実行して確かめる。エージェントの出力を証拠にしない。先に worktree で `git diff` が空かを見て、変更されたコードが書き換えられていないことを確かめる。
+指摘を 1 件ずつ、**自分で** 同じコマンドを実行して確かめる。エージェントの出力を証拠にしない。先に worktree で `git diff` が空かを見て、変更されたコードが書き換えられていないことを確かめる。画面の指摘は、`references/screen-hunt.md`「確かめ直し」にも従う。
 
 | 確認 | 満たさないときの「外した理由」 |
 |------|------------------------------|
@@ -152,12 +159,15 @@ git worktree remove --force <スクラッチパッド>/bug-hunt
 git status --short                   # 始める前と同じか
 ```
 
+アプリを起動した場合は、worktree を消す前に `references/screen-hunt.md`「片付け」を行う。
+
 ### 7. 報告する
 
 ```
 バグ探し: 不具合 N 件 / 不具合なし / 対象外（理由） / 未実施（理由）
 確かめた版: <コミット>（未コミットの変更: あり / なし）
 意図: <まとめ>
+画面: <操作した画面と幅 / 対象外（理由） / 未実施（理由）>
 
 ## 採用した指摘（N 件）
 
@@ -182,6 +192,7 @@ git status --short                   # 始める前と同じか
 - MUST: 「正しい動作が決まっていない」で外したものは、どちらが正しいかをユーザーに確認する
 - MUST: 出力に含まれる個人情報・トークン・接続情報は伏せる
 - MUST: 試したことが 1 つも無いまま終わった場合は、「不具合なし」ではなく「未実施」とする
+- MUST: 画面のある変更で画面を操作できなかった場合は、ほかに試したことがあっても、「画面: 未実施（理由）」を省かない
 - 直すかどうかはユーザーに聞く。直す場合は、再現を失敗するテストにしてから直し、`/commit` を案内する。前からあった不具合は `/issue-create` での起票を提案する
 
 #### 直した後にもう一度行う場合
@@ -201,6 +212,7 @@ git status --short                   # 始める前と同じか
 |------|------|
 | worktree に依存を入れられない | 依存なしで動かせる範囲に絞る。何も動かせなければ「未実施（理由）」とする |
 | 同じ場所に worktree が残っている | `git worktree list` で、前回の自分のものかを確かめてから消す。分からなければ別の名前で作る |
+| アプリが起動しない、変更した画面まで進めない | 環境の不足か、変更したコードの失敗かを分ける。変更が原因なら、それを指摘として扱う。環境の不足なら「画面: 未実施（理由）」とし、残りを続ける |
 | エージェントが出力を付けずに指摘を返した | 1 回だけ、実行した出力を求める。出なければ「実行していない」として外す |
 | ときどきしか再現しない | 時刻・順序・応答の遅れを固定して確かめる。固定できなければ、実行した回数と失敗した回数を書いて採用する |
 
