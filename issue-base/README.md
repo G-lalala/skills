@@ -15,6 +15,7 @@ GitHub Issue を中心に開発を回すためのスキル群。
 ```
 issue-base/
   base-setup/SKILL.md    # 初期設定を質問しながら埋め、動作を確かめる
+  base-setup/CHANGELOG.md      # 更新履歴。版ごとに、更新した PJ が次に実行することを書く
   issue-create/SKILL.md        # 機能内容から Issue を起票する
   spec-analyze/SKILL.md        # Issue に仕様（EARS）を書く
   task-plan/SKILL.md           # Issue に実装計画を書く
@@ -118,3 +119,4 @@ Issue テンプレートが無いリポジトリでは、`/issue-create` の初�
   設定項目にするか、自動検出の手順として `references/config.md` に書く
 - 複数スキルにまたがるルール（ブランチ規則、Issue のセクション構成、gh の作法）は
   `references/` を更新する。SKILL.md 側に複写しない
+- 動作・ルール・雛形・設定項目を変えたら、同じ PR で `base-setup/CHANGELOG.md` に版を足す（書き方はリポジトリの README）
